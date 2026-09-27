@@ -1,50 +1,43 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react'
-import clsx from 'clsx'
-
-type Variant = 'primary' | 'secondary' | 'ghost' | 'danger'
-type Size = 'sm' | 'md'
+import { type ButtonHTMLAttributes, forwardRef } from "react";
+import { cn } from "../../lib/utils";
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: Variant
-  size?: Size
-  icon?: ReactNode
+  variant?: "primary" | "secondary" | "ghost" | "danger";
+  size?: "sm" | "md";
+  loading?: boolean;
 }
 
-const variantClasses: Record<Variant, string> = {
-  primary:
-    'bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-hover)] border-transparent',
-  secondary:
-    'bg-white text-[var(--color-text)] hover:bg-[var(--color-surface-hover)] border-[var(--color-border)]',
-  ghost: 'bg-transparent text-[var(--color-text-muted)] hover:bg-[var(--color-surface-hover)] border-transparent',
-  danger:
-    'bg-white text-[var(--color-danger)] hover:bg-[var(--color-danger-soft)] border-[var(--color-border)]',
-}
-
-const sizeClasses: Record<Size, string> = {
-  sm: 'h-8 px-3 text-sm gap-1.5',
-  md: 'h-9 px-4 text-sm gap-2',
-}
-
-export function Button({
-  variant = 'secondary',
-  size = 'md',
-  icon,
-  className,
-  children,
-  ...rest
-}: ButtonProps) {
-  return (
-    <button
-      className={clsx(
-        'inline-flex items-center justify-center rounded-lg border font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer',
-        variantClasses[variant],
-        sizeClasses[size],
-        className,
-      )}
-      {...rest}
-    >
-      {icon}
-      {children}
-    </button>
-  )
-}
+export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
+  ({ className, variant = "primary", size = "md", loading, children, disabled, ...props }, ref) => {
+    return (
+      <button
+        ref={ref}
+        disabled={disabled || loading}
+        className={cn(
+          "relative inline-flex items-center justify-center gap-2 rounded-xl font-medium",
+          "transition-all duration-150 active:scale-[0.98] active:translate-y-[1px]",
+          "disabled:opacity-50 disabled:pointer-events-none",
+          size === "md" ? "h-11 px-5 text-sm" : "h-9 px-3.5 text-[13px]",
+          variant === "primary" &&
+            "bg-signal-500 text-white hover:bg-signal-400 shadow-[0_1px_0_rgba(255,255,255,0.15)_inset]",
+          variant === "secondary" &&
+            "bg-base-800 text-zinc-100 border border-base-700 hover:bg-base-700",
+          variant === "ghost" && "text-zinc-400 hover:text-zinc-100 hover:bg-base-800",
+          variant === "danger" && "bg-rose-500/10 text-rose-400 border border-rose-500/20 hover:bg-rose-500/15",
+          className
+        )}
+        {...props}
+      >
+        {loading ? (
+          <>
+            <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" />
+            <span>Working...</span>
+          </>
+        ) : (
+          children
+        )}
+      </button>
+    );
+  }
+);
+Button.displayName = "Button";

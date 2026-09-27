@@ -1,278 +1,166 @@
-import { useMemo, useState } from 'react'
-import { FileText, Plus, Search, Sparkles, Trash2, Zap } from 'lucide-react'
-import { PageHeader } from '../components/layout/PageHeader'
-import { Button } from '../components/ui/Button'
-import { Badge } from '../components/ui/Badge'
-import { Toggle } from '../components/ui/Toggle'
-import { Modal } from '../components/ui/Modal'
-import { EmptyState } from '../components/ui/EmptyState'
-import { SelectField, TextField } from '../components/ui/Field'
-import { SkillDetailDrawer } from '../components/skills/SkillDetailDrawer'
-import { useAppData } from '../context/AppDataContext'
-import type { Skill, SkillCategory } from '../types'
+import { useMemo, useState } from "react";
+import { motion } from "framer-motion";
+import { Plus, TrashSimple, Lightning, FileText } from "@phosphor-icons/react";
+import { TiltCard } from "../components/ui/TiltCard";
+import { Toggle } from "../components/ui/Toggle";
+import { Badge } from "../components/ui/Badge";
+import { Button } from "../components/ui/Button";
+import { AddSkillModal } from "../components/modals/AddSkillModal";
+import { cn } from "../lib/utils";
 
-const categories: { value: SkillCategory; label: string }[] = [
-  { value: 'general', label: 'General' },
-  { value: 'coding', label: 'Coding' },
-  { value: 'data', label: 'Data' },
-  { value: 'communication', label: 'Communication' },
-  { value: 'research', label: 'Research' },
-]
-
-const categoryTone: Record<SkillCategory, 'primary' | 'success' | 'warning' | 'neutral'> = {
-  general: 'neutral',
-  coding: 'primary',
-  data: 'success',
-  communication: 'warning',
-  research: 'primary',
+export interface Skill {
+  id: string;
+  name: string;
+  category: string;
+  trigger: string;
+  enabled: boolean;
+  runs: number;
 }
 
+const INITIAL_SKILLS: Skill[] = [
+  { id: "1", name: "Web Search", category: "research", trigger: "When the user asks about current events or unfamiliar topics.", enabled: true, runs: 412 },
+  { id: "2", name: "Code Review", category: "coding", trigger: "When the user shares a diff or asks for a review.", enabled: true, runs: 268 },
+  { id: "3", name: "SQL Analyst", category: "data", trigger: "When the request involves querying or analyzing tabular data.", enabled: true, runs: 153 },
+  { id: "4", name: "Email Drafting", category: "communication", trigger: "When the user needs to write or reply to an email.", enabled: false, runs: 74 },
+  { id: "5", name: "Doc Writer", category: "coding", trigger: "When the user asks for README or API documentation.", enabled: true, runs: 91 },
+  { id: "6", name: "Data Visualization", category: "data", trigger: "When the user wants to visualize a dataset or metric.", enabled: true, runs: 58 },
+];
+
+const TABS = ["All", "General", "Coding", "Data", "Communication", "Research"];
+
 export function SkillsPage() {
-  const { skills, addSkill, updateSkill, removeSkill, toggleSkill } = useAppData()
-  const [query, setQuery] = useState('')
-  const [categoryFilter, setCategoryFilter] = useState<SkillCategory | 'all'>('all')
-  const [modalOpen, setModalOpen] = useState(false)
-  const [openSkillId, setOpenSkillId] = useState<string | null>(null)
+  const [skills, setSkills] = useState<Skill[]>(INITIAL_SKILLS);
+  const [tab, setTab] = useState("All");
+  const [query, setQuery] = useState("");
+  const [modalOpen, setModalOpen] = useState(false);
 
   const filtered = useMemo(
     () =>
       skills.filter((s) => {
-        const matchesQuery =
-          s.name.toLowerCase().includes(query.toLowerCase()) ||
-          s.trigger.toLowerCase().includes(query.toLowerCase())
-        const matchesCategory = categoryFilter === 'all' || s.category === categoryFilter
-        return matchesQuery && matchesCategory
+        const matchesTab = tab === "All" || s.category === tab.toLowerCase();
+        const matchesQuery = s.name.toLowerCase().includes(query.toLowerCase());
+        return matchesTab && matchesQuery;
       }),
-    [skills, query, categoryFilter],
-  )
+    [skills, tab, query]
+  );
 
-  const openSkill = skills.find((s) => s.id === openSkillId) ?? null
+  function toggleSkill(id: string) {
+    setSkills((prev) => prev.map((s) => (s.id === id ? { ...s, enabled: !s.enabled } : s)));
+  }
+
+  function removeSkill(id: string) {
+    setSkills((prev) => prev.filter((s) => s.id !== id));
+  }
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
-      <PageHeader
-        title="Skills"
-        description="SKILL.md instructions the agent can invoke automatically based on the conversation."
-        action={
-          <Button variant="primary" icon={<Plus size={15} />} onClick={() => setModalOpen(true)}>
-            Add Skill
-          </Button>
-        }
-      />
-
-      <div className="flex items-center gap-3 border-b border-[var(--color-border)] bg-white px-6 py-3">
-        <div className="relative w-72">
-          <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-text-faint)]" />
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search skills…"
-            className="w-full rounded-lg border border-[var(--color-border)] bg-white py-2 pl-9 pr-3 text-sm outline-none focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary-soft)]"
-          />
-        </div>
-        <div className="flex gap-1.5">
-          <FilterChip active={categoryFilter === 'all'} onClick={() => setCategoryFilter('all')}>
-            All
-          </FilterChip>
-          {categories.map((c) => (
-            <FilterChip key={c.value} active={categoryFilter === c.value} onClick={() => setCategoryFilter(c.value)}>
-              {c.label}
-            </FilterChip>
-          ))}
-        </div>
-      </div>
-
-      <div className="flex-1 overflow-y-auto px-6 py-6">
-        {filtered.length === 0 ? (
-          <EmptyState
-            icon={<Sparkles size={20} />}
-            title="No skills found"
-            description="Try adjusting your search or filters, or add a new skill for the agent to use."
-            action={
-              <Button variant="primary" icon={<Plus size={15} />} onClick={() => setModalOpen(true)}>
-                Add Skill
-              </Button>
-            }
-          />
-        ) : (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {filtered.map((skill) => (
-              <SkillCard
-                key={skill.id}
-                skill={skill}
-                onOpen={() => setOpenSkillId(skill.id)}
-                onToggle={() => toggleSkill(skill.id)}
-                onRemove={() => removeSkill(skill.id)}
-              />
-            ))}
-          </div>
-        )}
-      </div>
-
-      <AddSkillModal open={modalOpen} onClose={() => setModalOpen(false)} onCreate={addSkill} />
-
-      {openSkill && (
-        <SkillDetailDrawer
-          skill={openSkill}
-          onClose={() => setOpenSkillId(null)}
-          onSave={(patch) => updateSkill(openSkill.id, patch)}
-          onDelete={() => {
-            removeSkill(openSkill.id)
-            setOpenSkillId(null)
-          }}
-          onToggle={() => toggleSkill(openSkill.id)}
-        />
-      )}
-    </div>
-  )
-}
-
-function FilterChip({ active, onClick, children }: { active: boolean; onClick: () => void; children: string }) {
-  return (
-    <button
-      onClick={onClick}
-      className={`rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
-        active
-          ? 'bg-[var(--color-primary-soft)] text-[var(--color-primary)]'
-          : 'text-[var(--color-text-muted)] hover:bg-[var(--color-surface-hover)]'
-      }`}
-    >
-      {children}
-    </button>
-  )
-}
-
-function SkillCard({
-  skill,
-  onOpen,
-  onToggle,
-  onRemove,
-}: {
-  skill: Skill
-  onOpen: () => void
-  onToggle: () => void
-  onRemove: () => void
-}) {
-  return (
-    <div
-      onClick={onOpen}
-      className="flex cursor-pointer flex-col rounded-xl border border-[var(--color-border)] bg-white p-4 transition-shadow hover:shadow-sm"
-    >
+    <div className="flex flex-col gap-6">
       <div className="flex items-start justify-between">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--color-primary-soft)] text-[var(--color-primary)]">
-            <Sparkles size={16} />
-          </div>
-          <div>
-            <p className="text-sm font-semibold text-[var(--color-text)]">{skill.name}</p>
-            <Badge tone={categoryTone[skill.category]}>{skill.category}</Badge>
-          </div>
+        <div>
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-zinc-50">Skills</h1>
+          <p className="mt-1 text-sm text-zinc-500">SKILL.md instructions the agent can invoke automatically based on the conversation.</p>
         </div>
-        <div onClick={(e) => e.stopPropagation()}>
-          <Toggle checked={skill.enabled} onChange={onToggle} label={`Toggle ${skill.name}`} />
+        <Button onClick={() => setModalOpen(true)}>
+          <Plus size={16} weight="bold" />
+          Add Skill
+        </Button>
+      </div>
+
+      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <input
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search skills..."
+          className="h-10 w-full rounded-xl border border-base-700 bg-base-850 px-4 text-sm text-zinc-100 placeholder:text-zinc-600 outline-none focus:border-signal-500/60 focus:ring-2 focus:ring-signal-500/15 md:max-w-xs"
+        />
+        <div className="flex flex-wrap gap-1 rounded-xl border border-base-800 bg-base-900 p-1">
+          {TABS.map((t) => (
+            <button
+              key={t}
+              onClick={() => setTab(t)}
+              className={cn(
+                "relative rounded-lg px-3 py-1.5 text-sm font-medium transition-colors",
+                tab === t ? "text-zinc-50" : "text-zinc-500 hover:text-zinc-300"
+              )}
+            >
+              {tab === t && (
+                <motion.div layoutId="skill-tab" className="absolute inset-0 rounded-lg bg-base-800" transition={{ type: "spring", stiffness: 400, damping: 30 }} />
+              )}
+              <span className="relative z-10">{t}</span>
+            </button>
+          ))}
         </div>
       </div>
 
-      <div className="mt-3 rounded-lg bg-[var(--color-bg)] px-3 py-2 text-xs text-[var(--color-text-muted)]">
-        <span className="font-medium text-[var(--color-text)]">Trigger: </span>
-        {skill.trigger}
-      </div>
+      {filtered.length === 0 ? (
+        <EmptyState onAdd={() => setModalOpen(true)} />
+      ) : (
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+          {filtered.map((skill, i) => (
+            <motion.div
+              key={skill.id}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: i * 0.04 }}
+            >
+              <TiltCard>
+                <div className="flex h-full flex-col gap-4 p-6">
+                  <div className="flex items-start justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-signal-500/10 text-signal-400">
+                        <Lightning size={18} weight="fill" />
+                      </div>
+                      <div>
+                        <p className="font-medium text-zinc-100">{skill.name}</p>
+                        <Badge tone={skill.category}>{skill.category}</Badge>
+                      </div>
+                    </div>
+                    <Toggle checked={skill.enabled} onChange={() => toggleSkill(skill.id)} label={`Toggle ${skill.name}`} />
+                  </div>
 
-      <div className="mt-4 flex items-center justify-between border-t border-[var(--color-border)] pt-3">
-        <span className="flex items-center gap-3 text-xs text-[var(--color-text-faint)]">
-          <span className="flex items-center gap-1">
-            <Zap size={12} /> {skill.usageCount} runs
-          </span>
-          <span className="flex items-center gap-1">
-            <FileText size={12} /> SKILL.md
-          </span>
-        </span>
-        <button
-          onClick={(e) => {
-            e.stopPropagation()
-            onRemove()
-          }}
-          className="flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-[var(--color-danger)] hover:bg-[var(--color-danger-soft)] cursor-pointer"
-        >
-          <Trash2 size={13} /> Remove
-        </button>
-      </div>
+                  <div className="rounded-xl border border-base-800 bg-base-850/60 p-3">
+                    <p className="text-[11px] font-medium uppercase tracking-wide text-zinc-600">Trigger</p>
+                    <p className="mt-1 text-sm leading-relaxed text-zinc-400">{skill.trigger}</p>
+                  </div>
+
+                  <div className="mt-auto flex items-center justify-between pt-1 text-xs text-zinc-600">
+                    <span className="flex items-center gap-1.5">
+                      <Lightning size={13} /> {skill.runs} runs
+                    </span>
+                    <div className="flex items-center gap-3">
+                      <span className="flex items-center gap-1.5">
+                        <FileText size={13} /> SKILL.md
+                      </span>
+                      <button
+                        onClick={() => removeSkill(skill.id)}
+                        className="flex items-center gap-1 text-rose-500/80 transition-colors hover:text-rose-400"
+                      >
+                        <TrashSimple size={13} /> Remove
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </TiltCard>
+            </motion.div>
+          ))}
+        </div>
+      )}
+
+      <AddSkillModal open={modalOpen} onClose={() => setModalOpen(false)} onCreate={(s) => setSkills((prev) => [s, ...prev])} />
     </div>
-  )
+  );
 }
 
-function AddSkillModal({
-  open,
-  onClose,
-  onCreate,
-}: {
-  open: boolean
-  onClose: () => void
-  onCreate: (skill: Omit<Skill, 'id' | 'slug' | 'createdAt' | 'updatedAt' | 'usageCount'>) => void
-}) {
-  const [name, setName] = useState('')
-  const [category, setCategory] = useState<SkillCategory>('general')
-  const [trigger, setTrigger] = useState('')
-  const [content, setContent] = useState('## Instructions\n\n')
-
-  function reset() {
-    setName('')
-    setCategory('general')
-    setTrigger('')
-    setContent('## Instructions\n\n')
-  }
-
-  function handleSubmit() {
-    if (!name.trim() || !trigger.trim()) return
-    onCreate({
-      name: name.trim(),
-      category,
-      trigger: trigger.trim(),
-      enabled: true,
-      content,
-    })
-    reset()
-    onClose()
-  }
-
+function EmptyState({ onAdd }: { onAdd: () => void }) {
   return (
-    <Modal open={open} onClose={() => { reset(); onClose() }} title="Add Skill" width="max-w-xl">
-      <div className="space-y-4">
-        <TextField label="Name" placeholder="e.g. Invoice Parser" value={name} onChange={(e) => setName(e.target.value)} />
-        <SelectField label="Category" value={category} onChange={(e) => setCategory(e.target.value as SkillCategory)}>
-          {categories.map((c) => (
-            <option key={c.value} value={c.value}>
-              {c.label}
-            </option>
-          ))}
-        </SelectField>
-        <TextField
-          label="Trigger condition"
-          placeholder="When should the agent use this skill?"
-          value={trigger}
-          onChange={(e) => setTrigger(e.target.value)}
-        />
-        <div>
-          <label className="mb-1.5 block text-xs font-medium text-[var(--color-text-muted)]">
-            SKILL.md instructions (Markdown)
-          </label>
-          <textarea
-            value={content}
-            onChange={(e) => setContent(e.target.value)}
-            rows={8}
-            spellCheck={false}
-            className="w-full resize-none rounded-lg border border-[var(--color-border)] bg-white p-3 font-mono text-sm text-[var(--color-text)] outline-none focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary-soft)]"
-          />
-        </div>
-        <div className="flex justify-end gap-2 pt-2">
-          <Button variant="secondary" onClick={() => { reset(); onClose() }}>
-            Cancel
-          </Button>
-          <Button variant="primary" onClick={handleSubmit} disabled={!name.trim() || !trigger.trim()}>
-            Add Skill
-          </Button>
-        </div>
+    <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-base-700 py-20 text-center">
+      <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-base-800 text-zinc-500">
+        <Lightning size={22} />
       </div>
-    </Modal>
-  )
+      <p className="font-medium text-zinc-200">No skills match yet</p>
+      <p className="mt-1 max-w-sm text-sm text-zinc-500">Try a different search, or add a new SKILL.md so the agent can pick it up automatically.</p>
+      <Button onClick={onAdd} variant="secondary" className="mt-5">
+        <Plus size={15} /> Add Skill
+      </Button>
+    </div>
+  );
 }

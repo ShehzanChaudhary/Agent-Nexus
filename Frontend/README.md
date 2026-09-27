@@ -1,32 +1,69 @@
-# React + TypeScript + Vite
+# AgentHub — Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A redesigned AgentHub console: React 18 + TypeScript + Tailwind, with a dark,
+3D-styled interface (perspective tilt cards, glass panels, spring motion)
+replacing the flat admin-panel look, plus real auth pages.
 
-Currently, two official plugins are available:
+## Getting started
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+cd frontend
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Open `http://localhost:5173`. On first run there's no backend configured, so
+`/auth/signup` and `/auth/login` use a local fallback store (`localStorage`)
+so you can create an account and explore immediately.
+
+To point at your real backend, create `frontend/.env`:
+
+```
+VITE_API_URL=https://your-api.example.com
+```
+
+The app will then call:
+- `POST {VITE_API_URL}/auth/signup` — `{ name, email, password }` → `{ user, token }`
+- `POST {VITE_API_URL}/auth/login` — `{ email, password }` → `{ user, token }`
+- `GET {VITE_API_URL}/auth/me` — `Authorization: Bearer <token>` → `user`
+
+## Routes
+
+| Path          | Page                                             |
+|---------------|---------------------------------------------------|
+| `/auth/login` | Sign in                                            |
+| `/auth/signup`| Create account                                     |
+| `/`           | Agent Chat (protected)                             |
+| `/skills`     | Skills registry with Add Skill modal (protected)   |
+| `/tools`      | MCP Tool Registry with Register Server modal (protected) |
+| `/agents`     | Connected agents with Connect Agent modal (protected) |
+| `/auth/me`    | Current account / session details (protected)      |
+
+All protected routes redirect to `/auth/login` when there's no active session.
+
+## Structure
+
+```
+src/
+  components/
+    layout/     Sidebar, AppLayout, AuthShell, ProtectedRoute
+    ui/         Button, Toggle, Badge, StatusDot, Modal, TiltCard
+    modals/     AddSkillModal, RegisterServerModal, ConnectAgentModal
+  pages/
+    ChatPage.tsx, SkillsPage.tsx, ToolRegistryPage.tsx, AgentsPage.tsx
+    auth/       LoginPage.tsx, SignupPage.tsx, MePage.tsx
+  store/        authStore.ts (zustand)
+  lib/          api.ts, utils.ts
+```
+
+## Design notes
+
+- Palette: near-black `base` scale (`#0a0a0c` → `#26262d`) with a single
+  Electric Blue accent (`signal-500`). No purple, no neon glow.
+- Type: Outfit for display and body text, JetBrains Mono for data/endpoints.
+- The "3D" feel comes from `TiltCard` (cursor-tracked perspective rotation
+  via Framer Motion motion values — no re-renders on mouse move), glass
+  panels with inner-edge highlights, and a perspective grid on the auth
+  screens.
+- All interactive elements have loading, empty, and error states (see the
+  Skills empty state and the auth form error banners).

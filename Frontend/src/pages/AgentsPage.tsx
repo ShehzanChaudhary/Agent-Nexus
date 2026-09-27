@@ -1,324 +1,122 @@
-import { useState } from 'react'
-import {
-  Bot,
-  CheckCircle2,
-  ChevronDown,
-  ChevronRight,
-  Eye,
-  EyeOff,
-  KeyRound,
-  Plus,
-  Power,
-  Star,
-  Trash2,
-} from 'lucide-react'
-import { PageHeader } from '../components/layout/PageHeader'
-import { Button } from '../components/ui/Button'
-import { Badge } from '../components/ui/Badge'
-import { Modal } from '../components/ui/Modal'
-import { EmptyState } from '../components/ui/EmptyState'
-import { SelectField, TextAreaField, TextField } from '../components/ui/Field'
-import { useAppData } from '../context/AppDataContext'
-import { providerLabel } from '../lib/agentProviders'
-import type { Agent, AgentConnectionStatus, AgentHeader, AgentProvider } from '../types'
+import { useState } from "react";
+import { motion } from "framer-motion";
+import { Plus, Power, TrashSimple, Star, Robot } from "@phosphor-icons/react";
+import { StatusDot, type Status } from "../components/ui/StatusDot";
+import { Button } from "../components/ui/Button";
+import { TiltCard } from "../components/ui/TiltCard";
+import { ConnectAgentModal } from "../components/modals/ConnectAgentModal";
 
-const statusTone: Record<AgentConnectionStatus, 'success' | 'neutral' | 'danger'> = {
-  connected: 'success',
-  disconnected: 'neutral',
-  error: 'danger',
+export interface Agent {
+  id: string;
+  name: string;
+  description: string;
+  provider: string;
+  endpoint: string;
+  status: Status;
+  favorite: boolean;
 }
 
-function maskValue(value: string) {
-  if (value.length <= 4) return '••••'
-  return `${'•'.repeat(Math.max(4, value.length - 4))}${value.slice(-4)}`
-}
+const INITIAL: Agent[] = [
+  { id: "1", name: "Support Assistant", description: "Azure AI Foundry agent that triages and answers support tickets.", provider: "Azure AI Foundry", endpoint: "https://neurawave-ai.services.ai.azure.com/...", status: "connected", favorite: true },
+  { id: "2", name: "Research Agent", description: "AWS Bedrock agent that researches open questions with cited sources.", provider: "AWS Bedrock", endpoint: "https://bedrock-agent-runtime.us-east-1.a...", status: "connected", favorite: false },
+  { id: "3", name: "Data Analyst", description: "Self-hosted LangGraph agent for SQL analysis and charting.", provider: "Custom / Self-hosted", endpoint: "https://agents.internal.neurawave.dev/data-an...", status: "error", favorite: false },
+  { id: "4", name: "Support Bot", description: "OpenAI Assistants API agent for drafting customer email replies.", provider: "OpenAI", endpoint: "https://api.openai.com/v1/threads/runs", status: "disconnected", favorite: false },
+];
 
 export function AgentsPage() {
-  const { agents, addAgent, removeAgent, toggleAgentConnection, setDefaultAgent } = useAppData()
-  const [modalOpen, setModalOpen] = useState(false)
-  const [expandedId, setExpandedId] = useState<string | null>(null)
+  const [agents, setAgents] = useState<Agent[]>(INITIAL);
+  const [modalOpen, setModalOpen] = useState(false);
+
+  function toggleFavorite(id: string) {
+    setAgents((prev) => prev.map((a) => (a.id === id ? { ...a, favorite: !a.favorite } : a)));
+  }
+
+  function togglePower(id: string) {
+    setAgents((prev) =>
+      prev.map((a) => (a.id === id ? { ...a, status: a.status === "connected" ? "disconnected" : "connected" } : a))
+    );
+  }
+
+  function remove(id: string) {
+    setAgents((prev) => prev.filter((a) => a.id !== id));
+  }
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
-      <PageHeader
-        title="Agents"
-        description="Connect to agents hosted anywhere — AWS, Azure, OpenAI, or your own infrastructure."
-        action={
-          <Button variant="primary" icon={<Plus size={15} />} onClick={() => setModalOpen(true)}>
-            Connect Agent
-          </Button>
-        }
-      />
-
-      <div className="flex-1 overflow-y-auto px-6 py-6">
-        {agents.length === 0 ? (
-          <EmptyState
-            icon={<Bot size={20} />}
-            title="No agents connected"
-            description="Connect an agent hosted on AWS, Azure AI Foundry, OpenAI, or anywhere else by its endpoint."
-            action={
-              <Button variant="primary" icon={<Plus size={15} />} onClick={() => setModalOpen(true)}>
-                Connect Agent
-              </Button>
-            }
-          />
-        ) : (
-          <div className="overflow-hidden rounded-xl border border-[var(--color-border)] bg-white">
-            <div className="grid grid-cols-[24px_1.6fr_1.1fr_1.6fr_0.8fr_150px] items-center gap-3 border-b border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-2.5 text-xs font-medium uppercase tracking-wide text-[var(--color-text-faint)]">
-              <span />
-              <span>Agent</span>
-              <span>Provider</span>
-              <span>Endpoint</span>
-              <span>Status</span>
-              <span className="text-right">Actions</span>
-            </div>
-            {agents.map((agent) => (
-              <AgentRow
-                key={agent.id}
-                agent={agent}
-                expanded={expandedId === agent.id}
-                onToggleExpand={() => setExpandedId(expandedId === agent.id ? null : agent.id)}
-                onToggleConnection={() => toggleAgentConnection(agent.id)}
-                onSetDefault={() => setDefaultAgent(agent.id)}
-                onRemove={() => removeAgent(agent.id)}
-              />
-            ))}
-          </div>
-        )}
-      </div>
-
-      <ConnectAgentModal open={modalOpen} onClose={() => setModalOpen(false)} onCreate={addAgent} />
-    </div>
-  )
-}
-
-function AgentRow({
-  agent,
-  expanded,
-  onToggleExpand,
-  onToggleConnection,
-  onSetDefault,
-  onRemove,
-}: {
-  agent: Agent
-  expanded: boolean
-  onToggleExpand: () => void
-  onToggleConnection: () => void
-  onSetDefault: () => void
-  onRemove: () => void
-}) {
-  const [revealHeaders, setRevealHeaders] = useState(false)
-
-  return (
-    <div className="border-b border-[var(--color-border)] last:border-b-0">
-      <div className="grid grid-cols-[24px_1.6fr_1.1fr_1.6fr_0.8fr_150px] items-center gap-3 px-4 py-3">
-        <button onClick={onToggleExpand} className="text-[var(--color-text-faint)] cursor-pointer">
-          {expanded ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
-        </button>
+    <div className="flex flex-col gap-6">
+      <div className="flex items-start justify-between">
         <div>
-          <div className="flex items-center gap-1.5">
-            <p className="text-sm font-semibold text-[var(--color-text)]">{agent.name}</p>
-            {agent.isDefault && (
-              <span title="Default agent for Chat">
-                <Star size={12} className="fill-amber-400 text-amber-400" />
-              </span>
-            )}
-          </div>
-          <p className="truncate text-xs text-[var(--color-text-muted)]">{agent.description}</p>
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-zinc-50">Agents</h1>
+          <p className="mt-1 text-sm text-zinc-500">Connect to agents hosted anywhere — AWS, Azure, OpenAI, or your own infrastructure.</p>
         </div>
-        <span className="w-fit rounded-md bg-[var(--color-bg)] px-2 py-0.5 text-xs text-[var(--color-text-muted)]">
-          {providerLabel[agent.provider]}
-        </span>
-        <span className="truncate font-mono text-xs text-[var(--color-text-muted)]">{agent.endpoint}</span>
-        <Badge tone={statusTone[agent.status]} dot>
-          {agent.status}
-        </Badge>
-        <div className="flex justify-end gap-1">
-          {!agent.isDefault && (
-            <button
-              onClick={onSetDefault}
-              title="Set as default agent for Chat"
-              className="rounded-md p-1.5 text-[var(--color-text-muted)] hover:bg-[var(--color-surface-hover)] cursor-pointer"
-            >
-              <Star size={14} />
-            </button>
-          )}
-          <button
-            onClick={onToggleConnection}
-            title={agent.status === 'connected' ? 'Disconnect' : 'Connect'}
-            className="rounded-md p-1.5 text-[var(--color-text-muted)] hover:bg-[var(--color-surface-hover)] cursor-pointer"
-          >
-            <Power size={14} />
-          </button>
-          <button
-            onClick={onRemove}
-            title="Remove"
-            className="rounded-md p-1.5 text-[var(--color-danger)] hover:bg-[var(--color-danger-soft)] cursor-pointer"
-          >
-            <Trash2 size={14} />
-          </button>
-        </div>
+        <Button onClick={() => setModalOpen(true)}>
+          <Plus size={16} weight="bold" />
+          Connect Agent
+        </Button>
       </div>
 
-      {expanded && (
-        <div className="bg-[var(--color-bg)] px-4 py-3 pl-11">
-          <div className="mb-2 flex items-center justify-between">
-            <p className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-[var(--color-text-faint)]">
-              <KeyRound size={12} /> Request Headers ({agent.headers.length})
-            </p>
-            {agent.headers.length > 0 && (
-              <button
-                onClick={() => setRevealHeaders((v) => !v)}
-                className="flex items-center gap-1 text-xs text-[var(--color-text-muted)] hover:text-[var(--color-text)] cursor-pointer"
-              >
-                {revealHeaders ? <EyeOff size={12} /> : <Eye size={12} />}
-                {revealHeaders ? 'Hide values' : 'Reveal values'}
-              </button>
-            )}
-          </div>
-          {agent.headers.length === 0 ? (
-            <p className="text-xs text-[var(--color-text-faint)]">No headers configured.</p>
-          ) : (
-            <div className="space-y-1.5">
-              {agent.headers.map((h) => (
-                <div
-                  key={h.id}
-                  className="flex items-center gap-2 rounded-lg border border-[var(--color-border)] bg-white px-3 py-1.5 font-mono text-xs"
-                >
-                  <span className="font-medium text-[var(--color-text)]">{h.key}</span>
-                  <span className="text-[var(--color-text-faint)]">:</span>
-                  <span className="text-[var(--color-text-muted)]">{revealHeaders ? h.value : maskValue(h.value)}</span>
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+        {agents.map((agent, i) => (
+          <motion.div
+            key={agent.id}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: i * 0.05 }}
+          >
+            <TiltCard>
+              <div className="flex flex-col gap-4 p-6">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-signal-500/10 text-signal-400">
+                      <Robot size={20} weight="fill" />
+                    </div>
+                    <div>
+                      <div className="flex items-center gap-1.5">
+                        <p className="font-medium text-zinc-100">{agent.name}</p>
+                        <button onClick={() => toggleFavorite(agent.id)} aria-label="Toggle favorite">
+                          <Star
+                            size={14}
+                            weight={agent.favorite ? "fill" : "regular"}
+                            className={agent.favorite ? "text-amber-400" : "text-zinc-700 hover:text-zinc-500"}
+                          />
+                        </button>
+                      </div>
+                      <span className="mt-0.5 inline-block rounded-md bg-base-800 px-2 py-0.5 text-[11px] font-medium text-zinc-400">
+                        {agent.provider}
+                      </span>
+                    </div>
+                  </div>
+                  <StatusDot status={agent.status} />
                 </div>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
-    </div>
-  )
-}
 
-function ConnectAgentModal({
-  open,
-  onClose,
-  onCreate,
-}: {
-  open: boolean
-  onClose: () => void
-  onCreate: (agent: Omit<Agent, 'id' | 'createdAt' | 'status' | 'isDefault'>) => void
-}) {
-  const [name, setName] = useState('')
-  const [description, setDescription] = useState('')
-  const [provider, setProvider] = useState<AgentProvider>('azure-ai-foundry')
-  const [endpoint, setEndpoint] = useState('')
-  const [headers, setHeaders] = useState<AgentHeader[]>([{ id: 'h-1', key: '', value: '' }])
+                <p className="text-sm leading-relaxed text-zinc-500">{agent.description}</p>
 
-  function reset() {
-    setName('')
-    setDescription('')
-    setProvider('azure-ai-foundry')
-    setEndpoint('')
-    setHeaders([{ id: 'h-1', key: '', value: '' }])
-  }
+                <div className="flex items-center justify-between rounded-xl border border-base-800 bg-base-850/60 px-3.5 py-2.5">
+                  <span className="truncate font-mono text-xs text-zinc-500">{agent.endpoint}</span>
+                </div>
 
-  function updateHeader(id: string, patch: Partial<AgentHeader>) {
-    setHeaders((prev) => prev.map((h) => (h.id === id ? { ...h, ...patch } : h)))
-  }
-
-  function addHeaderRow() {
-    setHeaders((prev) => [...prev, { id: `h-${prev.length + 1}-${Date.now()}`, key: '', value: '' }])
-  }
-
-  function removeHeaderRow(id: string) {
-    setHeaders((prev) => prev.filter((h) => h.id !== id))
-  }
-
-  function handleSubmit() {
-    if (!name.trim() || !endpoint.trim()) return
-    onCreate({
-      name: name.trim(),
-      description: description.trim(),
-      provider,
-      endpoint: endpoint.trim(),
-      headers: headers.filter((h) => h.key.trim()).map((h) => ({ ...h, key: h.key.trim(), value: h.value.trim() })),
-    })
-    reset()
-    onClose()
-  }
-
-  return (
-    <Modal open={open} onClose={() => { reset(); onClose() }} title="Connect Agent" width="max-w-xl">
-      <div className="space-y-4">
-        <TextField label="Name" placeholder="e.g. Support Assistant" value={name} onChange={(e) => setName(e.target.value)} />
-        <TextAreaField
-          label="Description"
-          placeholder="What does this agent do?"
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-        />
-        <SelectField label="Hosted on" value={provider} onChange={(e) => setProvider(e.target.value as AgentProvider)}>
-          <option value="azure-ai-foundry">Azure AI Foundry</option>
-          <option value="aws-bedrock">AWS Bedrock</option>
-          <option value="openai">OpenAI</option>
-          <option value="custom">Custom / Self-hosted</option>
-        </SelectField>
-        <TextField
-          label="Endpoint URL"
-          placeholder="https://your-agent.example.com/invoke"
-          value={endpoint}
-          onChange={(e) => setEndpoint(e.target.value)}
-        />
-
-        <div>
-          <div className="mb-1.5 flex items-center justify-between">
-            <label className="text-xs font-medium text-[var(--color-text-muted)]">Headers</label>
-            <button
-              onClick={addHeaderRow}
-              className="flex items-center gap-1 text-xs font-medium text-[var(--color-primary)] hover:text-[var(--color-primary-hover)] cursor-pointer"
-            >
-              <Plus size={12} /> Add header
-            </button>
-          </div>
-          <div className="space-y-2">
-            {headers.map((h) => (
-              <div key={h.id} className="flex items-center gap-2">
-                <input
-                  value={h.key}
-                  onChange={(e) => updateHeader(h.id, { key: e.target.value })}
-                  placeholder="Authorization"
-                  className="w-1/3 rounded-lg border border-[var(--color-border)] bg-white px-2.5 py-1.5 font-mono text-xs text-[var(--color-text)] outline-none focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary-soft)]"
-                />
-                <input
-                  value={h.value}
-                  onChange={(e) => updateHeader(h.id, { value: e.target.value })}
-                  placeholder="Bearer sk-…"
-                  className="flex-1 rounded-lg border border-[var(--color-border)] bg-white px-2.5 py-1.5 font-mono text-xs text-[var(--color-text)] outline-none focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary-soft)]"
-                />
-                <button
-                  onClick={() => removeHeaderRow(h.id)}
-                  className="rounded-md p-1.5 text-[var(--color-text-faint)] hover:bg-[var(--color-danger-soft)] hover:text-[var(--color-danger)] cursor-pointer"
-                >
-                  <Trash2 size={13} />
-                </button>
+                <div className="flex items-center justify-end gap-1 pt-1">
+                  <button
+                    onClick={() => togglePower(agent.id)}
+                    className="rounded-lg p-2 text-zinc-500 transition-colors hover:bg-base-800 hover:text-zinc-200"
+                    aria-label="Toggle connection"
+                  >
+                    <Power size={15} />
+                  </button>
+                  <button
+                    onClick={() => remove(agent.id)}
+                    className="rounded-lg p-2 text-zinc-500 transition-colors hover:bg-rose-500/10 hover:text-rose-400"
+                    aria-label="Remove agent"
+                  >
+                    <TrashSimple size={15} />
+                  </button>
+                </div>
               </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="flex items-start gap-2 rounded-lg bg-[var(--color-bg)] px-3 py-2 text-xs text-[var(--color-text-muted)]">
-          <CheckCircle2 size={13} className="mt-0.5 shrink-0 text-[var(--color-text-faint)]" />
-          Credentials are stored locally in this browser only and are never sent anywhere but the endpoint above.
-        </div>
-
-        <div className="flex justify-end gap-2 pt-2">
-          <Button variant="secondary" onClick={() => { reset(); onClose() }}>
-            Cancel
-          </Button>
-          <Button variant="primary" onClick={handleSubmit} disabled={!name.trim() || !endpoint.trim()}>
-            Connect
-          </Button>
-        </div>
+            </TiltCard>
+          </motion.div>
+        ))}
       </div>
-    </Modal>
-  )
+
+      <ConnectAgentModal open={modalOpen} onClose={() => setModalOpen(false)} onCreate={(a) => setAgents((prev) => [a, ...prev])} />
+    </div>
+  );
 }

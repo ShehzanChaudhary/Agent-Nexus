@@ -10,3 +10,6 @@ mcp
 jinja2
 tzdata
 aiobotocore
+bcrypt
+pyjwt
+email-validator

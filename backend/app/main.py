@@ -7,10 +7,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from backend.app.adapters.logger import logger
-from backend.app.api.routes import agents, skills, tools, chat, conversations
+from backend.app.api.routes import agents, skills, tools, chat, conversations, auth
 from backend.app.core.config import get_settings
 from backend.app.core.database import engine
-from backend.app.core.exceptions import AppError, ConflictError, NotFoundError
+from backend.app.core.exceptions import AppError, ConflictError, NotFoundError, AuthenticationError
 from backend.app.services.orchestration.built_in_tools import register_builtin_tools
 from backend.app.services.orchestration.skill_tool import register_skill_tool
 
@@ -37,6 +37,10 @@ app.add_middleware(
 )
 
 # ---------------------------------------------------------------- errors
+
+@app.exception_handler(AuthenticationError)
+async def authentication_error_handler(request: Request, exc: AuthenticationError) -> JSONResponse:
+    return JSONResponse(status_code=status.HTTP_401_UNAUTHORIZED, content={"detail": exc.message})
 
 @app.exception_handler(NotFoundError)
 async def handle_not_found(request: Request, exc: NotFoundError) -> JSONResponse:
@@ -72,6 +76,7 @@ app.include_router(skills.router)
 app.include_router(tools.router)
 app.include_router(chat.router)
 app.include_router(conversations.router)
+app.include_router(auth.router)
 
 @app.get("/health")
 async def health() -> dict[str, str]:

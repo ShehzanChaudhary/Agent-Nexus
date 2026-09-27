@@ -1,235 +1,143 @@
-import { useEffect, useRef, useState } from 'react'
-import { Bot, CheckCircle2, Loader2, Send, User, XCircle } from 'lucide-react'
-import clsx from 'clsx'
-import { PageHeader } from '../components/layout/PageHeader'
-import { useAppData } from '../context/AppDataContext'
-import { providerLabel } from '../lib/agentProviders'
-import type { ChatMessage, ToolCallEvent } from '../types'
+import { useState, type FormEvent } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { PaperPlaneRight, Robot, Sparkle } from "@phosphor-icons/react";
+import { TiltCard } from "../components/ui/TiltCard";
 
-function timeNow() {
-  return new Date().toISOString()
+interface Message {
+  id: string;
+  role: "agent" | "user";
+  text: string;
+  time: string;
 }
 
-function formatTime(iso: string) {
-  return new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-}
-
-const initialMessages: ChatMessage[] = [
-  {
-    id: 'm-1',
-    role: 'agent',
-    content:
-      "Hi, I'm connected and ready. I can search the web, review code, query your database, and more. What would you like me to do?",
-    timestamp: timeNow(),
-  },
-]
-
-function pickScenario(input: string): { tool: string; skill: string; response: string } {
-  const lower = input.toLowerCase()
-  if (lower.includes('search') || lower.includes('news') || lower.includes('research')) {
-    return {
-      tool: 'http.fetch',
-      skill: 'Web Search',
-      response:
-        "I searched the web and found several relevant sources. Here's a concise summary with the key points and citations you can follow up on.",
-    }
-  }
-  if (lower.includes('review') || lower.includes('pr') || lower.includes('diff') || lower.includes('code')) {
-    return {
-      tool: 'github.get_file_contents',
-      skill: 'Code Review',
-      response:
-        "I pulled the diff and reviewed it. I found one blocking issue (missing input validation) and two minor style suggestions. Want the full breakdown?",
-    }
-  }
-  if (lower.includes('sql') || lower.includes('query') || lower.includes('data') || lower.includes('metric')) {
-    return {
-      tool: 'postgres.query',
-      skill: 'SQL Analyst',
-      response:
-        'I ran the query against the analytics database and charted the results. Weekly active users trended up 12% over the period.',
-    }
-  }
-  if (lower.includes('doc') || lower.includes('readme')) {
-    return {
-      tool: 'filesystem.read_file',
-      skill: 'Doc Writer',
-      response:
-        "I read through the relevant source files and drafted structured documentation covering setup, usage, and the public API.",
-    }
-  }
-  return {
-    tool: 'filesystem.list_directory',
-    skill: 'General Reasoning',
-    response:
-      "Here's how I'd approach that. Let me know if you'd like me to delegate this to a specialized sub-agent or take it further.",
-  }
-}
+const SUGGESTIONS = [
+  "Summarize open tickets from the last 24 hours",
+  "Review the diff on PR #482",
+  "Chart signups by plan for Q3",
+];
 
 export function ChatPage() {
-  const { agents } = useAppData()
-  const [messages, setMessages] = useState<ChatMessage[]>(initialMessages)
-  const [input, setInput] = useState('')
-  const [isResponding, setIsResponding] = useState(false)
-  const scrollRef = useRef<HTMLDivElement>(null)
+  const [messages, setMessages] = useState<Message[]>([
+    {
+      id: "m0",
+      role: "agent",
+      text: "Hi, I'm connected and ready. I can search the web, review code, query your database, and more. What would you like me to do?",
+      time: "9:31 PM",
+    },
+  ]);
+  const [draft, setDraft] = useState("");
 
-  const activeAgent = agents.find((a) => a.isDefault) ?? agents[0]
-
-  useEffect(() => {
-    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' })
-  }, [messages])
-
-  function handleSend() {
-    const trimmed = input.trim()
-    if (!trimmed || isResponding) return
-
-    const userMessage: ChatMessage = {
-      id: `m-${Date.now()}`,
-      role: 'user',
-      content: trimmed,
-      timestamp: timeNow(),
-    }
-    setMessages((prev) => [...prev, userMessage])
-    setInput('')
-    setIsResponding(true)
-
-    const scenario = pickScenario(trimmed)
-    const agentMessageId = `m-${Date.now() + 1}`
-    const toolCallId = `tc-${Date.now()}`
-
-    const pendingToolCall: ToolCallEvent = {
-      id: toolCallId,
-      name: scenario.tool,
-      status: 'running',
-      summary: `Invoking ${scenario.skill} skill…`,
-    }
-
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: agentMessageId,
-        role: 'agent',
-        content: '',
-        timestamp: timeNow(),
-        toolCalls: [pendingToolCall],
-      },
-    ])
-
+  function send(text: string) {
+    if (!text.trim()) return;
+    const now = new Date().toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+    setMessages((prev) => [...prev, { id: crypto.randomUUID(), role: "user", text, time: now }]);
+    setDraft("");
     setTimeout(() => {
-      setMessages((prev) =>
-        prev.map((m) =>
-          m.id === agentMessageId
-            ? {
-                ...m,
-                toolCalls: [
-                  { ...pendingToolCall, status: 'success', summary: `${scenario.skill} completed` },
-                ],
-              }
-            : m,
-        ),
-      )
-    }, 900)
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: crypto.randomUUID(),
+          role: "agent",
+          text: "Got it — routing that through the Support Assistant now. This is a static preview response so you can see the layout in motion.",
+          time: new Date().toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }),
+        },
+      ]);
+    }, 700);
+  }
 
-    setTimeout(() => {
-      setMessages((prev) =>
-        prev.map((m) => (m.id === agentMessageId ? { ...m, content: scenario.response } : m)),
-      )
-      setIsResponding(false)
-    }, 1700)
+  function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    send(draft);
   }
 
   return (
-    <div className="flex h-full min-h-0 flex-1 flex-col">
-      <PageHeader
-        title="Agent Chat"
-        description={
-          activeAgent ? `Talking to ${activeAgent.name} · ${providerLabel[activeAgent.provider]}` : 'No agent connected'
-        }
-      />
+    <div className="flex h-full flex-col">
+      <div className="mb-6 flex items-center justify-between">
+        <div>
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-zinc-50">Agent Chat</h1>
+          <p className="mt-1 text-sm text-zinc-500">Talking to Support Assistant · Azure AI Foundry</p>
+        </div>
+        <div className="flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/[0.08] px-3 py-1.5 text-xs font-medium text-emerald-400">
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+          Live
+        </div>
+      </div>
 
-      <div ref={scrollRef} className="flex-1 space-y-5 overflow-y-auto px-6 py-6">
-        {messages.map((message) => (
-          <MessageBubble key={message.id} message={message} />
-        ))}
-        {isResponding && (
-          <div className="flex items-center gap-2 pl-11 text-sm text-[var(--color-text-muted)]">
-            <Loader2 size={14} className="animate-spin" />
-            Thinking…
+      <div className="flex flex-1 flex-col overflow-y-auto pr-1">
+        <div className="flex flex-col gap-5 pb-6">
+          <AnimatePresence initial={false}>
+            {messages.map((m) => (
+              <motion.div
+                key={m.id}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ type: "spring", stiffness: 260, damping: 24 }}
+                className={`flex items-end gap-3 ${m.role === "user" ? "flex-row-reverse" : ""}`}
+              >
+                {m.role === "agent" && (
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-signal-500/15 text-signal-400">
+                    <Robot size={16} weight="fill" />
+                  </div>
+                )}
+                <div className={`flex max-w-[70%] flex-col gap-1 ${m.role === "user" ? "items-end" : "items-start"}`}>
+                  <div
+                    className={
+                      m.role === "agent"
+                        ? "glass-panel rounded-2xl rounded-bl-md px-4 py-3 text-sm leading-relaxed text-zinc-200"
+                        : "rounded-2xl rounded-br-md bg-signal-500 px-4 py-3 text-sm leading-relaxed text-white shadow-diffuse-sm"
+                    }
+                  >
+                    {m.text}
+                  </div>
+                  <span className="px-1 text-[11px] text-zinc-600">{m.time}</span>
+                </div>
+              </motion.div>
+            ))}
+          </AnimatePresence>
+        </div>
+
+        {messages.length === 1 && (
+          <div className="mt-2 grid grid-cols-1 gap-3 md:grid-cols-3">
+            {SUGGESTIONS.map((s, i) => (
+              <motion.button
+                key={s}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.08 * i }}
+                onClick={() => send(s)}
+                className="group text-left"
+              >
+                <TiltCard className="h-full">
+                  <div className="flex h-full flex-col justify-between gap-4 p-4">
+                    <Sparkle size={16} className="text-signal-400" />
+                    <p className="text-sm text-zinc-300 group-hover:text-zinc-100">{s}</p>
+                  </div>
+                </TiltCard>
+              </motion.button>
+            ))}
           </div>
         )}
       </div>
 
-      <div className="shrink-0 border-t border-[var(--color-border)] bg-white px-6 py-4">
-        <div className="flex items-end gap-3 rounded-xl border border-[var(--color-border)] bg-white p-2 shadow-sm focus-within:border-[var(--color-primary)] focus-within:ring-2 focus-within:ring-[var(--color-primary-soft)]">
-          <textarea
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault()
-                handleSend()
-              }
-            }}
-            placeholder="Ask the agent to search, review code, query data, or write docs…"
-            rows={1}
-            className="max-h-40 min-h-[36px] flex-1 resize-none border-0 bg-transparent px-2 py-1.5 text-sm text-[var(--color-text)] outline-none placeholder:text-[var(--color-text-faint)]"
+      <form onSubmit={handleSubmit} className="mt-4">
+        <div className="glass-panel flex items-center gap-3 rounded-2xl px-4 py-2.5">
+          <input
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            placeholder="Ask the agent to search, review code, query data, or write docs..."
+            className="h-9 flex-1 bg-transparent text-sm text-zinc-100 placeholder:text-zinc-600 outline-none"
           />
           <button
-            onClick={handleSend}
-            disabled={!input.trim() || isResponding}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--color-primary)] text-white transition-colors hover:bg-[var(--color-primary-hover)] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+            type="submit"
+            disabled={!draft.trim()}
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-signal-500 text-white transition-all active:scale-95 disabled:opacity-40"
+            aria-label="Send message"
           >
-            <Send size={16} />
+            <PaperPlaneRight size={16} weight="fill" />
           </button>
         </div>
-        <p className="mt-2 text-xs text-[var(--color-text-faint)]">
-          Enter to send · Shift + Enter for a new line
-        </p>
-      </div>
+        <p className="mt-2 px-1 text-xs text-zinc-600">Enter to send · Shift + Enter for a new line</p>
+      </form>
     </div>
-  )
-}
-
-function MessageBubble({ message }: { message: ChatMessage }) {
-  const isUser = message.role === 'user'
-  return (
-    <div className={clsx('flex items-start gap-3', isUser && 'flex-row-reverse')}>
-      <div
-        className={clsx(
-          'flex h-8 w-8 shrink-0 items-center justify-center rounded-full',
-          isUser ? 'bg-slate-200 text-slate-600' : 'bg-[var(--color-primary-soft)] text-[var(--color-primary)]',
-        )}
-      >
-        {isUser ? <User size={15} /> : <Bot size={15} />}
-      </div>
-      <div className={clsx('max-w-[65%] space-y-2', isUser && 'flex flex-col items-end')}>
-        {message.toolCalls?.map((call) => (
-          <div
-            key={call.id}
-            className="flex items-center gap-2 rounded-lg border border-[var(--color-border)] bg-white px-3 py-1.5 text-xs text-[var(--color-text-muted)]"
-          >
-            {call.status === 'running' && <Loader2 size={12} className="animate-spin text-[var(--color-primary)]" />}
-            {call.status === 'success' && <CheckCircle2 size={12} className="text-[var(--color-success)]" />}
-            {call.status === 'error' && <XCircle size={12} className="text-[var(--color-danger)]" />}
-            <span className="font-mono text-[var(--color-text)]">{call.name}</span>
-            <span>·</span>
-            <span>{call.summary}</span>
-          </div>
-        ))}
-        {message.content && (
-          <div
-            className={clsx(
-              'rounded-2xl px-4 py-2.5 text-sm leading-relaxed',
-              isUser
-                ? 'bg-[var(--color-primary)] text-white'
-                : 'border border-[var(--color-border)] bg-white text-[var(--color-text)]',
-            )}
-          >
-            {message.content}
-          </div>
-        )}
-        <span className="px-1 text-[11px] text-[var(--color-text-faint)]">{formatTime(message.timestamp)}</span>
-      </div>
-    </div>
-  )
+  );
 }

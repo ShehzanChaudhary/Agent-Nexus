@@ -1,47 +1,22 @@
-import type { ReactNode } from 'react'
-import clsx from 'clsx'
+import { cn } from "../../lib/utils";
 
-type BadgeTone = 'neutral' | 'success' | 'warning' | 'danger' | 'primary'
+const palette: Record<string, string> = {
+  research: "bg-signal-500/10 text-signal-400 border-signal-500/20",
+  coding: "bg-violet-500/10 text-violet-300 border-violet-500/20",
+  data: "bg-emerald-500/10 text-emerald-300 border-emerald-500/20",
+  communication: "bg-amber-500/10 text-amber-300 border-amber-500/20",
+  general: "bg-zinc-500/10 text-zinc-300 border-zinc-500/20",
+};
 
-const toneClasses: Record<BadgeTone, string> = {
-  neutral: 'bg-gray-100 text-gray-600 border-gray-200',
-  success: 'bg-[var(--color-success-soft)] text-[var(--color-success)] border-emerald-200',
-  warning: 'bg-[var(--color-warning-soft)] text-[var(--color-warning)] border-amber-200',
-  danger: 'bg-[var(--color-danger-soft)] text-[var(--color-danger)] border-red-200',
-  primary: 'bg-[var(--color-primary-soft)] text-[var(--color-primary)] border-[var(--color-primary-border)]',
-}
-
-export function Badge({
-  children,
-  tone = 'neutral',
-  dot = false,
-  className,
-}: {
-  children: ReactNode
-  tone?: BadgeTone
-  dot?: boolean
-  className?: string
-}) {
+export function Badge({ tone = "general", children }: { tone?: string; children: React.ReactNode }) {
   return (
     <span
-      className={clsx(
-        'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium',
-        toneClasses[tone],
-        className,
+      className={cn(
+        "inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-medium capitalize",
+        palette[tone] ?? palette.general
       )}
     >
-      {dot && (
-        <span
-          className={clsx('h-1.5 w-1.5 rounded-full', {
-            'bg-gray-400': tone === 'neutral',
-            'bg-emerald-500': tone === 'success',
-            'bg-amber-500': tone === 'warning',
-            'bg-red-500': tone === 'danger',
-            'bg-indigo-500': tone === 'primary',
-          })}
-        />
-      )}
       {children}
     </span>
-  )
+  );
 }

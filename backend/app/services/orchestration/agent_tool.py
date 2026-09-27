@@ -5,7 +5,7 @@ from uuid import UUID
 from backend.app.adapters.agent_providers.aws_bedrock import AwsBedrockClient
 from backend.app.adapters.agent_providers.azure_foundry import AzureFoundryClient
 from backend.app.adapters.agent_providers.base import AgentInvocationError, AgentProviderClient
-from backend.app.adapters.agent_providers.custom_http import CustomHttpClient
+from backend.app.adapters.agent_providers.custom_http import CustomHTTPClient
 from backend.app.adapters.agent_providers.openai_assistants import OpenAiAssistantsClient
 from backend.app.models.agent import Agent, AgentProvider
 from backend.app.models.tool_call_log import ToolSourceType
@@ -17,7 +17,7 @@ PROVIDER_CLIENTS: dict[AgentProvider, AgentProviderClient] = {
     AgentProvider.AZURE_AI_FOUNDRY: AzureFoundryClient(),
     AgentProvider.AWS_BEDROCK: AwsBedrockClient(),
     AgentProvider.OPENAI: OpenAiAssistantsClient(),
-    AgentProvider.CUSTOM: CustomHttpClient(),
+    AgentProvider.CUSTOM: CustomHTTPClient(),
 }
 
 

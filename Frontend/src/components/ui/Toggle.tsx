@@ -1,32 +1,32 @@
-import clsx from 'clsx'
+import { motion } from "framer-motion";
+import { cn } from "../../lib/utils";
 
 export function Toggle({
   checked,
   onChange,
   label,
 }: {
-  checked: boolean
-  onChange: () => void
-  label?: string
+  checked: boolean;
+  onChange: (v: boolean) => void;
+  label?: string;
 }) {
   return (
     <button
-      type="button"
       role="switch"
       aria-checked={checked}
       aria-label={label}
-      onClick={onChange}
-      className={clsx(
-        'relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors',
-        checked ? 'bg-[var(--color-primary)]' : 'bg-gray-200',
+      onClick={() => onChange(!checked)}
+      className={cn(
+        "relative h-6 w-11 shrink-0 rounded-full transition-colors duration-200",
+        checked ? "bg-signal-500" : "bg-base-700"
       )}
     >
-      <span
-        className={clsx(
-          'pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition-transform',
-          checked ? 'translate-x-4' : 'translate-x-0',
-        )}
+      <motion.span
+        layout
+        transition={{ type: "spring", stiffness: 500, damping: 32 }}
+        className="absolute top-0.5 h-5 w-5 rounded-full bg-white shadow-diffuse-sm"
+        style={{ left: checked ? "calc(100% - 1.375rem)" : "0.125rem" }}
       />
     </button>
-  )
+  );
 }

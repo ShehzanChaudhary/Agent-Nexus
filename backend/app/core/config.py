@@ -22,7 +22,10 @@ class Settings(BaseSettings):
 
     """Security"""
     encryption_key: str
-
+    jwt_secret_key: str
+    jwt_algorithm: str = "HS256"
+    jwt_expire_minutes: int = 60 * 24 * 7 # 7 days
+    
 @lru_cache
 def get_settings() -> Settings:
     return Settings()

@@ -12,3 +12,6 @@ class NotFoundError(AppError):
 
 class ConflictError(AppError):
     """Record already exist (-> 409)."""
+
+class AuthenticationError(AppError):
+    """Wrong email/password, or invalid/expired token (-> 401)."""
