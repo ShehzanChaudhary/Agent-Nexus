@@ -1,0 +1,12 @@
+fastapi
+uvicorn[standard]
+sqlalchemy[asyncio]
+aiomysql
+cryptography
+pydantic-settings
+openai
+httpx
+mcp
+jinja2
+tzdata
+aiobotocore
