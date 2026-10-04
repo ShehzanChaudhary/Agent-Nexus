@@ -25,12 +25,13 @@ class ConversationRepository(BaseRepository[Conversation]):
         self,
         session: AsyncSession,
         *,
+        user_id: uuid.UUID,
         agent_id: uuid.UUID | None = None,
         offset: int = 0,
         limit: int = 50,
     ) -> Sequence[Conversation]:
-        """For the **sidebar**: show the **newest chats first**, without loading their messages."""
-        statement = select(Conversation)
+        """For the **sidebar**: the user's own chats, newest first, without their messages."""
+        statement = select(Conversation).where(Conversation.user_id == user_id)
         if agent_id is not None:
             statement = statement.where(Conversation.agent_id == agent_id)
         statement = (

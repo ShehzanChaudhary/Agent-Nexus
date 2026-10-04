@@ -14,7 +14,7 @@ async def signup(data: UserCreate, db: AsyncSession = Depends(get_db)) -> TokenR
     return await auth_service.signup(db, data)
 
 @router.post("/login", response_model=TokenResponse)
-async def login(data: UserCreate, db: AsyncSession = Depends(get_db)) -> TokenResponse:
+async def login(data: UserLogin, db: AsyncSession = Depends(get_db)) -> TokenResponse:
     return await auth_service.login(db, data)
 
 @router.get("/me", response_model=UserRead)

@@ -1,8 +1,9 @@
-import { Navigate } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
 import { useAuthStore } from "../../store/authStore";
 
 export function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const status = useAuthStore((s) => s.status);
+  const location = useLocation();
 
   if (status === "idle" || status === "loading") {
     return (
@@ -13,7 +14,7 @@ export function ProtectedRoute({ children }: { children: React.ReactNode }) {
   }
 
   if (status === "unauthenticated") {
-    return <Navigate to="/auth/login" replace />;
+    return <Navigate to="/auth/login" replace state={{ from: location.pathname }} />;
   }
 
   return <>{children}</>;

@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Envelope, LockKey, Eye, EyeSlash, WarningCircle } from "@phosphor-icons/react";
 import { AuthShell } from "../../components/layout/AuthShell";
 import { Field, inputClasses } from "../../components/ui/Modal";
@@ -8,6 +8,8 @@ import { useAuthStore } from "../../store/authStore";
 
 export function LoginPage() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const from = (location.state as { from?: string } | null)?.from ?? "/app";
   const login = useAuthStore((s) => s.login);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -25,7 +27,7 @@ export function LoginPage() {
     setLoading(true);
     try {
       await login(email, password);
-      navigate("/", { replace: true });
+      navigate(from, { replace: true });
     } catch (err) {
       setError((err as Error).message);
     } finally {

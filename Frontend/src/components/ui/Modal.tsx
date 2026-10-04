@@ -29,7 +29,7 @@ export function Modal({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 8 }}
             transition={{ type: "spring", stiffness: 260, damping: 24 }}
-            className="glass-panel relative w-full max-w-md rounded-3xl p-7"
+            className="glass-panel relative max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-3xl p-7"
           >
             <div className="mb-6 flex items-center justify-between">
               <h2 className="font-display text-lg font-semibold text-zinc-50">{title}</h2>

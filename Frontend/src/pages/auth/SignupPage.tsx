@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { User, Envelope, LockKey, Eye, EyeSlash, WarningCircle, Check } from "@phosphor-icons/react";
+import { Envelope, LockKey, Eye, EyeSlash, WarningCircle, Check } from "@phosphor-icons/react";
 import { AuthShell } from "../../components/layout/AuthShell";
 import { Field, inputClasses } from "../../components/ui/Modal";
 import { Button } from "../../components/ui/Button";
@@ -15,7 +15,6 @@ const RULES = [
 export function SignupPage() {
   const navigate = useNavigate();
   const signup = useAuthStore((s) => s.signup);
-  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -27,14 +26,13 @@ export function SignupPage() {
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
-    if (!name.trim()) return setError("Tell us your name.");
-    if (!email) return setError("Enter a work email.");
+    if (!email.trim()) return setError("Enter a work email.");
     if (!rulesPassed) return setError("Your password doesn't meet the requirements below.");
 
     setLoading(true);
     try {
-      await signup(name.trim(), email, password);
-      navigate("/", { replace: true });
+      await signup(email.trim(), password);
+      navigate("/app", { replace: true });
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -57,17 +55,6 @@ export function SignupPage() {
       }
     >
       <form onSubmit={handleSubmit} className="flex flex-col gap-5" noValidate>
-        <Field label="Full name">
-          <div className="relative">
-            <User size={17} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-600" />
-            <input
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Priya Shenoy"
-              className={`${inputClasses} pl-10`}
-            />
-          </div>
-        </Field>
 
         <Field label="Email">
           <div className="relative">

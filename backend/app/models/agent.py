@@ -25,7 +25,7 @@ class Agent(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     description: Mapped[str | None] = mapped_column(Text)
 
     provider: Mapped[AgentProvider] = mapped_column(
-        Enum(AgentProvider, native_enum=False, legth=32, values_callable=enum_values)
+        Enum(AgentProvider, native_enum=False, length=32, values_callable=enum_values)
     )
     endpoint_url: Mapped[str] = mapped_column(String(500))
 

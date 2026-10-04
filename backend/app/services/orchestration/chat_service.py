@@ -28,9 +28,12 @@ from backend.app.services.persistence.conversation_repository import (
     conversation_repository,
     message_repository,
 )
+from backend.app.core.exceptions import NotFoundError
 
 TITLE_MAX_LEN = 60
 MAX_TOOL_ROUNDS = 8 
+# Strong references so a background task can't be garbage-collected mid-run
+_background_tasks: set[asyncio.Task[Any]] = set()
 
 
 @dataclass(slots=True)
@@ -44,7 +47,7 @@ class ChatService:
 
     **Save the user message → run the agent loop** (stream the LLM response, execute tools when needed, then send the tool results back to the LLM) → **continue the loop until the LLM returns only text**."""
 
-    async def start_turn(self, request: ChatRequest) -> ChatTurn:
+    async def start_turn(self, request: ChatRequest, user_id: UUID) -> ChatTurn:
         async with AsyncSessionLocal() as db:
             if request.conversation_id is None:
                 if request.agent_id is not None:
@@ -54,12 +57,16 @@ class ChatService:
                     Conversation(
                         title=request.message[:TITLE_MAX_LEN],
                         agent_id=request.agent_id,
+                        user_id=user_id,
                     ),
                 )
             else:
                 conversation = await conversation_repository.get_or_raise(
                     db, request.conversation_id
                 )
+                # someone else's chat looks exactly like a missing one
+                if conversation.user_id != user_id:
+                    raise NotFoundError("Conversation not found")
 
             conversation_id = conversation.id
             await message_repository.add_message(
@@ -128,8 +135,17 @@ class ChatService:
 
             # Add the assistant’s **tool-call message** to the LLM history.
 
-             #The message format is taken directly from the **`Message` stored in the database**, so the format remains consistent in both places.
+             # Add the assistant's tool-call message to the LLM history.
             messages.append(saved_message.to_llm_message())
+
+            # Start the tools BEFORE the first yield below. If the client disconnects
+            # at a yield, this generator is closed there and nothing after it runs.
+            # The task keeps going on its own and still saves the tool results.
+            tools_task = asyncio.create_task(
+                self._execute_and_save_tools(turn.conversation_id, tool_calls)
+            )
+            _background_tasks.add(tools_task)
+            tools_task.add_done_callback(_background_tasks.discard)
 
             for call in tool_calls:
                 function = call.get("function", {})
@@ -139,12 +155,18 @@ class ChatService:
                     arguments=self._safe_parse_arguments(function.get("arguments")),
                 )
 
-            results = await asyncio.gather(
-                *(
-                    execute_tool_call(call, conversation_id=turn.conversation_id)
-                    for call in tool_calls
+            try:
+                # shield: cancelling this generator must not cancel the task
+                results = await asyncio.shield(tools_task)
+            except Exception:
+                logger.exception(
+                    "Tool execution failed for conversation %s", turn.conversation_id
                 )
-            )
+                yield ErrorEvent(
+                    code="tool_error",
+                    message="A tool failed unexpectedly. Please try again.",
+                )
+                return
 
             for result in results:
                 yield ToolCallFinishedEvent(
@@ -193,6 +215,30 @@ class ChatService:
             return parsed if isinstance(parsed, dict) else {"value": parsed}
         except json.JSONDecodeError:
             return {"_raw": raw}
+
+    async def _execute_and_save_tools(
+        self,
+        conversation_id: UUID,
+        tool_calls: list[dict[str, Any]],
+    ) -> list[Any]:
+        """Run all tool calls of one round, then store their results as role=tool
+        messages. Saved in tool_calls order, right after the assistant message."""
+        results = await asyncio.gather(
+            *(execute_tool_call(call, conversation_id=conversation_id) for call in tool_calls)
+        )
+        async with AsyncSessionLocal() as db:
+            for result in results:
+                await message_repository.add_message(
+                    db,
+                    conversation_id,
+                    MessageRole.TOOL,
+                    content=result.message.get("content"),
+                    tool_call_id=result.call_id,
+                    tool_name=result.tool_name,
+                )
+                await db.flush()  # get_next_position must see this row
+            await db.commit()
+        return results
 
 
 chat_service = ChatService()

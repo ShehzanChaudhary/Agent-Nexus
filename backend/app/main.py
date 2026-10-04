@@ -1,8 +1,9 @@
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Request, status
+from fastapi import Depends, FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
+from backend.app.core.deps import get_current_user
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
@@ -71,12 +72,14 @@ async def handle_validation_error(request: Request, exc: RequestValidationError)
 
 # -------------------------------------------------------------- routers
 
-app.include_router(agents.router)
-app.include_router(skills.router)
-app.include_router(tools.router)
-app.include_router(chat.router)
-app.include_router(conversations.router)
-app.include_router(auth.router)
+protected = [Depends(get_current_user)]
+
+app.include_router(agents.router, dependencies=protected)
+app.include_router(skills.router, dependencies=protected)
+app.include_router(tools.router, dependencies=protected)
+app.include_router(chat.router)           # authenticates inside the route (see chat.py)
+app.include_router(conversations.router)  # authenticates inside each route (needs the user id)
+app.include_router(auth.router)           # public: signup and login
 
 @app.get("/health")
 async def health() -> dict[str, str]:

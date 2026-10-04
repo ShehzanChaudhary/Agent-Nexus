@@ -28,7 +28,7 @@ class McpServer(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     )
 
     """for stdio: commad, for sse/http: None"""
-    command: Mapped[str | None] = mapped_column(String(100))
+    command: Mapped[str | None] = mapped_column(String(1000))
 
     """for sse/http: server's url, for stdio: None"""
     url: Mapped[str | None] = mapped_column(String(500))

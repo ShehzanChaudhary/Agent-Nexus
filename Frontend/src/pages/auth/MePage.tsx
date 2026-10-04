@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Envelope, IdentificationCard, CalendarBlank, ShieldCheck } from "@phosphor-icons/react";
+import { Envelope, IdentificationCard, CalendarBlank } from "@phosphor-icons/react";
 import { useAuthStore } from "../../store/authStore";
 import { TiltCard } from "../../components/ui/TiltCard";
 import { initials } from "../../lib/utils";
@@ -13,7 +13,6 @@ export function MePage() {
   const rows = [
     { icon: IdentificationCard, label: "User ID", value: user.id.slice(0, 18) },
     { icon: Envelope, label: "Email", value: user.email },
-    { icon: ShieldCheck, label: "Role", value: user.role },
     {
       icon: CalendarBlank,
       label: "Member since",

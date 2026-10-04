@@ -20,6 +20,11 @@ class Conversation(UUIDPrimaryKeyMixin, TimestampMixin, Base):
 
     title: Mapped[str | None] = mapped_column(String(200))
 
+    """whose chat this is: every query is scoped to this"""
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+
     """from which agent the chat is happening. None = hub orchestrator (default)"""
     agent_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("agents.id", ondelete="SET NULL")

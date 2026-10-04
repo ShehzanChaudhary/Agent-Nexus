@@ -16,11 +16,15 @@
     "framer-motion": "^11.11.9",
     "zustand": "^4.5.5",
     "@phosphor-icons/react": "^2.1.7",
+    "@react-three/fiber": "^8.17.10",
+    "@react-three/drei": "^9.114.3",
+    "three": "^0.169.0",
     "clsx": "^2.1.1"
   },
   "devDependencies": {
     "@types/react": "^18.3.11",
     "@types/react-dom": "^18.3.1",
+    "@types/three": "^0.169.0",
     "@vitejs/plugin-react": "^4.3.2",
     "autoprefixer": "^10.4.20",
     "postcss": "^8.4.47",

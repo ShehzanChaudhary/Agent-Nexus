@@ -15,7 +15,7 @@ async def create_skill(data: SkillCreate, db: AsyncSession = Depends(get_db)) ->
     return await skill_service.create(db, data)
 
 @router.get("", response_model=list[SkillRead])
-async def list_skills(category: SkillCategory, enabled_only: bool = False, offset: int = Query(0, ge=0), limit: int = Query(50, ge=1, le=200), db: AsyncSession = Depends(get_db)) -> list[SkillRead]:
+async def list_skills(category: SkillCategory | None = None, enabled_only: bool = False, offset: int = Query(0, ge=0), limit: int = Query(50, ge=1, le=200), db: AsyncSession = Depends(get_db)) -> list[SkillRead]:
     return await skill_service.list(db, category=category, enabled_only=enabled_only, offset=offset, limit=limit)
 
 @router.get("/{skill_id}", response_model=SkillDetail)
