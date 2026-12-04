@@ -107,10 +107,10 @@ function ToolChip({ tool }: { tool: ToolActivity }) {
   const running = tool.status === "running";
   const failed = tool.status === "error" || tool.status === "timeout";
   const tone = failed
-    ? "border-rose-500/20 bg-rose-500/[0.08] text-rose-400"
+    ? "border-rose-200 bg-rose-50 text-rose-600"
     : running
-      ? "border-signal-500/20 bg-signal-500/[0.08] text-signal-400"
-      : "border-emerald-500/20 bg-emerald-500/[0.08] text-emerald-400";
+      ? "border-indigo-200 bg-indigo-50 text-indigo-600"
+      : "border-emerald-200 bg-emerald-50 text-emerald-700";
   return (
     <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium ${tone}`}>
       {running ? (
@@ -291,13 +291,13 @@ export function ChatPage() {
     <div className="flex h-full flex-col">
       <div className="mb-6 flex items-center justify-between">
         <div className="min-w-0">
-          <h1 className="font-display text-2xl font-semibold tracking-tight text-zinc-50">Agent Chat</h1>
-          <p className="mt-1 truncate text-sm text-zinc-500">
+          <h1 className="font-display text-2xl font-bold tracking-tight text-zinc-950">Agent Chat</h1>
+          <p className="mt-1 truncate text-sm text-zinc-9500">
             {routeId ? (openTitle ?? "Conversation") : "New chat · Hub orchestrator"}
           </p>
         </div>
-        <div className="flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/[0.08] px-3 py-1.5 text-xs font-medium text-emerald-400">
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+        <div className="flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-700">
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
           Live
         </div>
       </div>
@@ -308,7 +308,7 @@ export function ChatPage() {
         )}
 
         {loadState.status === "error" && (
-          <div className="mx-auto mt-10 max-w-md rounded-2xl border border-rose-500/20 bg-rose-500/[0.06] p-5 text-center text-sm text-rose-400">
+          <div className="mx-auto mt-10 max-w-md rounded-2xl border border-rose-200 bg-rose-50 p-5 text-center text-sm text-rose-600">
             <p>
               {loadState.notFound
                 ? "This chat doesn't exist anymore. It may have been deleted."
@@ -316,11 +316,11 @@ export function ChatPage() {
             </p>
             <div className="mt-3 flex justify-center gap-4">
               {!loadState.notFound && (
-                <button onClick={() => setReloadTick((t) => t + 1)} className="underline hover:text-rose-300">
+                <button onClick={() => setReloadTick((t) => t + 1)} className="underline hover:text-rose-500">
                   Retry
                 </button>
               )}
-              <Link to="/app/chat" className="underline hover:text-rose-300">
+              <Link to="/app/chat" className="underline hover:text-rose-500">
                 Start a new chat
               </Link>
             </div>
@@ -338,7 +338,7 @@ export function ChatPage() {
                 className={`flex items-end gap-3 ${m.role === "user" ? "flex-row-reverse" : ""}`}
               >
                 {m.role === "agent" && (
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-signal-500/15 text-signal-400">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-indigo-600">
                     <Robot size={16} weight="fill" />
                   </div>
                 )}
@@ -353,14 +353,14 @@ export function ChatPage() {
                   <div
                     className={
                       m.role === "agent"
-                        ? "glass-panel whitespace-pre-wrap rounded-2xl rounded-bl-md px-4 py-3 text-sm leading-relaxed text-zinc-200"
-                        : "whitespace-pre-wrap rounded-2xl rounded-br-md bg-signal-500 px-4 py-3 text-sm leading-relaxed text-white shadow-diffuse-sm"
+                        ? "glass-panel whitespace-pre-wrap rounded-2xl rounded-bl-md px-4 py-3 text-sm leading-relaxed text-zinc-800"
+                        : "whitespace-pre-wrap rounded-2xl rounded-br-md bg-zinc-950 px-4 py-3 text-sm leading-relaxed text-white"
                     }
                   >
                     {m.text}
-                    {m.error && <p className={m.text ? "mt-2 text-rose-400" : "text-rose-400"}>{m.error}</p>}
+                    {m.error && <p className={m.text ? "mt-2 text-rose-600" : "text-rose-600"}>{m.error}</p>}
                     {!m.text && !m.error && streamingId === m.id && (
-                      <span className="animate-pulse text-zinc-500">Thinking…</span>
+                      <span className="animate-pulse text-zinc-600">Thinking…</span>
                     )}
                   </div>
                   <span className="px-1 text-[11px] text-zinc-600">{m.time}</span>
@@ -384,8 +384,8 @@ export function ChatPage() {
               >
                 <TiltCard className="h-full">
                   <div className="flex h-full flex-col justify-between gap-4 p-4">
-                    <Sparkle size={16} className="text-signal-400" />
-                    <p className="text-sm text-zinc-300 group-hover:text-zinc-100">{s}</p>
+                    <Sparkle size={16} className="text-indigo-500" />
+                    <p className="text-sm text-zinc-600 group-hover:text-zinc-950">{s}</p>
                   </div>
                 </TiltCard>
               </motion.button>
@@ -400,13 +400,13 @@ export function ChatPage() {
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             placeholder="Ask the agent to search, review code, query data, or write docs..."
-            className="h-9 flex-1 bg-transparent text-sm text-zinc-100 placeholder:text-zinc-600 outline-none"
+            className="h-9 flex-1 bg-transparent text-sm text-zinc-900 placeholder:text-zinc-600 outline-none"
           />
           {streamingId ? (
             <button
               type="button"
               onClick={() => abortRef.current?.abort()}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-base-800 text-zinc-200 transition-all active:scale-95"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-zinc-800 transition-all hover:bg-zinc-200 active:scale-95"
               aria-label="Stop generating"
             >
               <Stop size={16} weight="fill" />
@@ -415,7 +415,7 @@ export function ChatPage() {
             <button
               type="submit"
               disabled={!draft.trim() || loadState.status !== "ready"}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-signal-500 text-white transition-all active:scale-95 disabled:opacity-40"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-zinc-950 text-white transition-all hover:bg-zinc-800 active:scale-95 disabled:opacity-40"
               aria-label="Send message"
             >
               <PaperPlaneRight size={16} weight="fill" />

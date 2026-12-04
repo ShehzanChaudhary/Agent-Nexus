@@ -37,7 +37,7 @@ export function StepsSection() {
         >
           Set up in three steps
         </motion.h2>
-        <p className="mt-4 max-w-xl text-lg text-zinc-500">
+        <p className="mt-4 max-w-xl text-lg text-zinc-9500">
           No glue code between your agents. Connect them once and talk to all of them from one chat.
         </p>
 
@@ -51,11 +51,11 @@ export function StepsSection() {
               transition={{ delay: i * 0.08, duration: 0.45 }}
               className="rounded-3xl border border-zinc-200 bg-white p-7 shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition-shadow hover:shadow-[0_18px_40px_-20px_rgba(0,0,0,0.12)]"
             >
-              <div className="flex h-9 w-9 items-center justify-center rounded-full border border-zinc-200 text-sm font-medium text-zinc-500">
+              <div className="flex h-9 w-9 items-center justify-center rounded-full border border-zinc-200 text-sm font-medium text-zinc-9500">
                 {s.n}
               </div>
               <h3 className="mt-6 font-display text-xl font-semibold text-zinc-950">{s.title}</h3>
-              <p className="mt-2.5 text-[15px] leading-relaxed text-zinc-500">{s.body}</p>
+              <p className="mt-2.5 text-[15px] leading-relaxed text-zinc-9500">{s.body}</p>
             </motion.div>
           ))}
         </div>
@@ -69,7 +69,7 @@ export function StepsSection() {
             className="rounded-3xl border border-zinc-200 bg-white p-7"
           >
             <h3 className="font-display text-xl font-semibold text-zinc-950">One chat for every agent</h3>
-            <p className="mt-2.5 text-[15px] text-zinc-500">Ask once, the orchestrator does the routing.</p>
+            <p className="mt-2.5 text-[15px] text-zinc-9500">Ask once, the orchestrator does the routing.</p>
             <div className="mt-6 rounded-2xl bg-zinc-50 px-5 py-4 text-[15px] text-zinc-700">
               Summarize open tickets from the last 24 hours
             </div>
@@ -83,7 +83,7 @@ export function StepsSection() {
             className="rounded-3xl border border-zinc-200 bg-white p-7"
           >
             <h3 className="font-display text-xl font-semibold text-zinc-950">See what is connected</h3>
-            <p className="mt-2.5 text-[15px] text-zinc-500">Status of every server at a glance.</p>
+            <p className="mt-2.5 text-[15px] text-zinc-9500">Status of every server at a glance.</p>
             <div className="mt-6 divide-y divide-zinc-100">
               {SERVERS.map((s) => (
                 <div key={s.name} className="flex items-center justify-between py-3 text-[15px]">

@@ -180,7 +180,7 @@ export function RegisterServerModal({
                   type="button"
                   onClick={() => removeRow(r.id)}
                   aria-label="Remove row"
-                  className="shrink-0 rounded-lg p-2 text-zinc-500 transition-colors hover:bg-base-800 hover:text-rose-400"
+                  className="shrink-0 rounded-lg p-2 text-zinc-9500 transition-colors hover:bg-base-800 hover:text-rose-600"
                 >
                   <X size={14} />
                 </button>
@@ -189,17 +189,17 @@ export function RegisterServerModal({
             <button
               type="button"
               onClick={addRow}
-              className="flex w-fit items-center gap-1.5 text-xs font-medium text-signal-400 transition-colors hover:text-signal-300"
+              className="flex w-fit items-center gap-1.5 text-xs font-medium text-indigo-600 transition-colors hover:text-indigo-500"
             >
               <Plus size={12} weight="bold" /> Add {isStdio ? "variable" : "header"}
             </button>
-            {incomplete && <p className="text-xs text-rose-400">Fill in both the name and the value, or remove the row.</p>}
-            {duplicate && <p className="text-xs text-rose-400">Each name can appear only once.</p>}
+            {incomplete && <p className="text-xs text-rose-600">Fill in both the name and the value, or remove the row.</p>}
+            {duplicate && <p className="text-xs text-rose-600">Each name can appear only once.</p>}
           </div>
         </Field>
 
         {error && (
-          <div className="flex items-start gap-2 rounded-xl border border-rose-500/20 bg-rose-500/[0.06] px-3.5 py-2.5 text-sm text-rose-400">
+          <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-600">
             <WarningCircle size={16} className="mt-0.5 shrink-0" />
             <span className="min-w-0 break-words">{error}</span>
           </div>

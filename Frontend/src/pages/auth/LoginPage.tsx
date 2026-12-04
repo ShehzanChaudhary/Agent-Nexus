@@ -43,7 +43,7 @@ export function LoginPage() {
       footer={
         <span>
           New to AgentHub?{" "}
-          <Link to="/auth/signup" className="font-medium text-signal-400 hover:text-signal-300">
+          <Link to="/auth/signup" className="font-medium text-indigo-600 hover:text-indigo-500">
             Create an account
           </Link>
         </span>
@@ -78,7 +78,7 @@ export function LoginPage() {
             <button
               type="button"
               onClick={() => setShowPassword((v) => !v)}
-              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-600 hover:text-zinc-300"
+              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-600 hover:text-zinc-700"
               aria-label={showPassword ? "Hide password" : "Show password"}
             >
               {showPassword ? <EyeSlash size={17} /> : <Eye size={17} />}
@@ -87,7 +87,7 @@ export function LoginPage() {
         </Field>
 
         {error && (
-          <div className="flex items-start gap-2 rounded-xl border border-rose-500/20 bg-rose-500/[0.06] px-3.5 py-2.5 text-sm text-rose-400">
+          <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-600">
             <WarningCircle size={16} className="mt-0.5 shrink-0" />
             <span>{error}</span>
           </div>

@@ -103,7 +103,7 @@ export function AddSkillModal({
         </Field>
 
         {error && (
-          <div className="flex items-start gap-2 rounded-xl border border-rose-500/20 bg-rose-500/[0.06] px-3.5 py-2.5 text-sm text-rose-400">
+          <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-600">
             <WarningCircle size={16} className="mt-0.5 shrink-0" />
             <span>{error}</span>
           </div>

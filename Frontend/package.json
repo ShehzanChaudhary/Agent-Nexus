@@ -10,16 +10,18 @@
     "lint": "eslint ."
   },
   "dependencies": {
+    "@phosphor-icons/react": "^2.1.7",
+    "@react-three/drei": "^9.114.3",
+    "@react-three/fiber": "^8.17.10",
+    "clsx": "^2.1.1",
+    "framer-motion": "^11.11.9",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
+    "react-markdown": "^10.1.0",
     "react-router-dom": "^6.26.2",
-    "framer-motion": "^11.11.9",
-    "zustand": "^4.5.5",
-    "@phosphor-icons/react": "^2.1.7",
-    "@react-three/fiber": "^8.17.10",
-    "@react-three/drei": "^9.114.3",
+    "remark-gfm": "^4.0.1",
     "three": "^0.169.0",
-    "clsx": "^2.1.1"
+    "zustand": "^4.5.5"
   },
   "devDependencies": {
     "@types/react": "^18.3.11",

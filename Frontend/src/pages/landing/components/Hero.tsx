@@ -22,7 +22,7 @@ export function Hero() {
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1, duration: 0.5 }}
-            className="mt-6 max-w-lg text-lg leading-relaxed text-zinc-500"
+            className="mt-6 max-w-lg text-lg leading-relaxed text-zinc-9500"
           >
             Connect agents from Azure, AWS, OpenAI or your own servers. Add skills and MCP tools.
             Then just chat, and the orchestrator sends each task to the right agent.
@@ -52,7 +52,7 @@ export function Hero() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.3, duration: 0.5 }}
-            className="mt-14 text-sm text-zinc-400"
+            className="mt-14 text-sm text-zinc-600"
           >
             Works with <span className="font-medium text-zinc-600">Azure AI Foundry</span>,{" "}
             <span className="font-medium text-zinc-600">AWS Bedrock</span>,{" "}
@@ -71,7 +71,7 @@ export function Hero() {
           >
             <Hero3D />
           </Suspense>
-          <p className="mt-2 text-center text-xs text-zinc-400">Drag to rotate</p>
+          <p className="mt-2 text-center text-xs text-zinc-600">Drag to rotate</p>
         </motion.div>
       </div>
     </section>

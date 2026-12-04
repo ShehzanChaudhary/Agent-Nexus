@@ -33,7 +33,7 @@ export function CTASection() {
 export function LandingFooter() {
   return (
     <footer id="docs" className="border-t border-zinc-200 px-6 py-7 lg:px-10">
-      <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 text-sm text-zinc-500 sm:flex-row">
+      <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 text-sm text-zinc-9500 sm:flex-row">
         <span>© {new Date().getFullYear()} AgentHub</span>
         <div className="flex items-center gap-6">
           <a href="#docs" className="transition-colors hover:text-zinc-800">Docs</a>

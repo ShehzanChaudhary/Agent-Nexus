@@ -42,8 +42,8 @@ export function ToolRegistryPage() {
     <div className="flex flex-col gap-6">
       <div className="flex items-start justify-between">
         <div>
-          <h1 className="font-display text-2xl font-semibold tracking-tight text-zinc-50">Tool Registry</h1>
-          <p className="mt-1 text-sm text-zinc-500">MCP servers the agent can connect to for external tool calls.</p>
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-zinc-950">Tool Registry</h1>
+          <p className="mt-1 text-sm text-zinc-9500">MCP servers the agent can connect to for external tool calls.</p>
         </div>
         <Button onClick={() => setModalOpen(true)}>
           <Plus size={16} weight="bold" />
@@ -52,10 +52,10 @@ export function ToolRegistryPage() {
       </div>
 
       {actionError && (
-        <div className="flex items-start gap-2 rounded-xl border border-rose-500/20 bg-rose-500/[0.06] px-3.5 py-2.5 text-sm text-rose-400">
+        <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-600">
           <WarningCircle size={16} className="mt-0.5 shrink-0" />
           <span className="min-w-0 flex-1 break-words">{actionError}</span>
-          <button onClick={clearActionError} className="underline hover:text-rose-300">
+          <button onClick={clearActionError} className="underline hover:text-rose-500">
             Dismiss
           </button>
         </div>
@@ -64,9 +64,9 @@ export function ToolRegistryPage() {
       {status === "loading" && <p className="py-10 text-center text-sm text-zinc-600">Loading servers…</p>}
 
       {status === "error" && (
-        <div className="mx-auto max-w-md rounded-2xl border border-rose-500/20 bg-rose-500/[0.06] p-5 text-center text-sm text-rose-400">
+        <div className="mx-auto max-w-md rounded-2xl border border-rose-200 bg-rose-50 p-5 text-center text-sm text-rose-600">
           <p>{error}</p>
-          <button onClick={() => void load()} className="mt-3 underline hover:text-rose-300">
+          <button onClick={() => void load()} className="mt-3 underline hover:text-rose-500">
             Retry
           </button>
         </div>
@@ -104,14 +104,14 @@ export function ToolRegistryPage() {
                         className={cn("shrink-0 text-zinc-600 transition-transform", expanded === s.id && "rotate-90")}
                       />
                       <div className="min-w-0">
-                        <p className="truncate font-medium text-zinc-100">{s.name}</p>
-                        {s.description && <p className="truncate text-xs text-zinc-500">{s.description}</p>}
+                        <p className="truncate font-medium text-zinc-900">{s.name}</p>
+                        {s.description && <p className="truncate text-xs text-zinc-9500">{s.description}</p>}
                       </div>
                     </button>
-                    <span className="w-fit rounded-md bg-base-800 px-2 py-0.5 font-mono text-[11px] text-zinc-400">{s.transport}</span>
-                    <span className="truncate font-mono text-xs text-zinc-500">{s.endpoint}</span>
+                    <span className="w-fit rounded-md bg-base-800 px-2 py-0.5 font-mono text-[11px] text-zinc-600">{s.transport}</span>
+                    <span className="truncate font-mono text-xs text-zinc-9500">{s.endpoint}</span>
                     {switching ? (
-                      <span className="inline-flex items-center gap-2 text-xs font-medium text-amber-400">
+                      <span className="inline-flex items-center gap-2 text-xs font-medium text-emerald-600">
                         <CircleNotch size={13} className="animate-spin" />
                         {pending === "connect" ? "Connecting…" : "Disconnecting…"}
                       </span>
@@ -124,7 +124,7 @@ export function ToolRegistryPage() {
                         disabled={!!pending}
                         className={cn(
                           "rounded-lg p-2 transition-colors hover:bg-base-800 disabled:opacity-50",
-                          s.status === "connected" ? "text-emerald-400 hover:text-emerald-300" : "text-zinc-500 hover:text-zinc-200"
+                          s.status === "connected" ? "text-emerald-600 hover:text-emerald-700" : "text-zinc-9500 hover:text-zinc-900"
                         )}
                         aria-label={s.status === "connected" ? "Disconnect" : "Connect"}
                         title={s.status === "connected" ? "Disconnect" : "Connect"}
@@ -134,7 +134,7 @@ export function ToolRegistryPage() {
                       <button
                         onClick={() => handleRemove(s)}
                         disabled={!!pending}
-                        className="rounded-lg p-2 text-zinc-500 transition-colors hover:bg-rose-500/10 hover:text-rose-400 disabled:opacity-50"
+                        className="rounded-lg p-2 text-zinc-9500 transition-colors hover:bg-rose-50 hover:text-rose-600 disabled:opacity-50"
                         aria-label="Remove server"
                       >
                         <TrashSimple size={15} />
@@ -146,14 +146,14 @@ export function ToolRegistryPage() {
                     <div className="bg-base-850/40 px-6 pb-5 pl-11 pt-1 text-sm">
                       <div className="flex flex-col gap-4">
                         <Detail label={s.transport === "stdio" ? "Command" : "URL"}>
-                          <span className="break-all font-mono text-zinc-400">{s.endpoint}</span>
+                          <span className="break-all font-mono text-zinc-600">{s.endpoint}</span>
                         </Detail>
 
                         {s.secretKeys.length > 0 && (
                           <Detail label={s.transport === "stdio" ? "Environment variables" : "Headers"}>
                             <div className="flex flex-wrap gap-1.5">
                               {s.secretKeys.map((k) => (
-                                <span key={k} className="rounded-md bg-base-800 px-2 py-0.5 font-mono text-[11px] text-zinc-400">
+                                <span key={k} className="rounded-md bg-base-800 px-2 py-0.5 font-mono text-[11px] text-zinc-600">
                                   {k}
                                 </span>
                               ))}
@@ -164,7 +164,7 @@ export function ToolRegistryPage() {
 
                         {s.status === "error" && s.lastError && (
                           <Detail label="Last error">
-                            <p className="break-words rounded-lg border border-rose-500/20 bg-rose-500/[0.06] px-3 py-2 font-mono text-xs text-rose-400">
+                            <p className="break-words rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 font-mono text-xs text-rose-600">
                               {s.lastError}
                             </p>
                           </Detail>
@@ -177,8 +177,8 @@ export function ToolRegistryPage() {
                             <ul className="max-h-48 divide-y divide-base-800 overflow-y-auto rounded-lg border border-base-800">
                               {s.tools.map((t) => (
                                 <li key={t.name} className="px-3 py-2">
-                                  <p className="font-mono text-xs text-zinc-300">{t.name}</p>
-                                  {t.description && <p className="mt-0.5 text-xs text-zinc-500">{t.description}</p>}
+                                  <p className="font-mono text-xs text-zinc-700">{t.name}</p>
+                                  {t.description && <p className="mt-0.5 text-xs text-zinc-9500">{t.description}</p>}
                                 </li>
                               ))}
                             </ul>
@@ -194,7 +194,7 @@ export function ToolRegistryPage() {
             {items.length === 0 && (
               <div className="flex flex-col items-center gap-3 py-16 text-center">
                 <Plugs size={22} className="text-zinc-600" />
-                <p className="text-sm text-zinc-500">No MCP servers registered yet.</p>
+                <p className="text-sm text-zinc-9500">No MCP servers registered yet.</p>
               </div>
             )}
           </div>

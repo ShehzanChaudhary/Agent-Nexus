@@ -27,8 +27,8 @@ export function MePage() {
   return (
     <div className="flex flex-col gap-8">
       <div>
-        <h1 className="font-display text-2xl font-semibold tracking-tight text-zinc-50">Account</h1>
-        <p className="mt-1 text-sm text-zinc-500">Your session details for this AgentHub workspace.</p>
+        <h1 className="font-display text-2xl font-semibold tracking-tight text-zinc-950">Account</h1>
+        <p className="mt-1 text-sm text-zinc-9500">Your session details for this AgentHub workspace.</p>
       </div>
 
       <TiltCard className="max-w-xl">
@@ -43,19 +43,19 @@ export function MePage() {
               {initials(user.name)}
             </motion.div>
             <div>
-              <p className="font-display text-lg font-semibold text-zinc-50">{user.name}</p>
-              <p className="text-sm text-zinc-500">{user.email}</p>
+              <p className="font-display text-lg font-semibold text-zinc-950">{user.name}</p>
+              <p className="text-sm text-zinc-9500">{user.email}</p>
             </div>
           </div>
 
           <div className="divide-y divide-base-800">
             {rows.map((row) => (
               <div key={row.label} className="flex items-center justify-between py-3.5">
-                <span className="flex items-center gap-2.5 text-sm text-zinc-500">
+                <span className="flex items-center gap-2.5 text-sm text-zinc-9500">
                   <row.icon size={16} />
                   {row.label}
                 </span>
-                <span className="font-mono text-sm text-zinc-200">{row.value}</span>
+                <span className="font-mono text-sm text-zinc-800">{row.value}</span>
               </div>
             ))}
           </div>

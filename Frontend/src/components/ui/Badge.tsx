@@ -1,11 +1,11 @@
 import { cn } from "../../lib/utils";
 
 const palette: Record<string, string> = {
-  research: "bg-signal-500/10 text-signal-400 border-signal-500/20",
-  coding: "bg-violet-500/10 text-violet-300 border-violet-500/20",
-  data: "bg-emerald-500/10 text-emerald-300 border-emerald-500/20",
-  communication: "bg-amber-500/10 text-amber-300 border-amber-500/20",
-  general: "bg-zinc-500/10 text-zinc-300 border-zinc-500/20",
+  research: "bg-indigo-50 text-indigo-700 border-indigo-200",
+  coding: "bg-violet-50 text-violet-700 border-violet-200",
+  data: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  communication: "bg-amber-50 text-amber-700 border-amber-200",
+  general: "bg-zinc-100 text-zinc-700 border-zinc-200",
 };
 
 export function Badge({ tone = "general", children }: { tone?: string; children: React.ReactNode }) {

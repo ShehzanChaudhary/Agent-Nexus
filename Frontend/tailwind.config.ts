@@ -10,24 +10,26 @@ export default {
         mono: ["JetBrains Mono", "ui-monospace", "monospace"],
       },
       colors: {
+        // Names same rakhe hain taaki purane components na tootein, values ab LIGHT hain
         base: {
-          950: "#0a0a0c",
-          900: "#111114",
-          850: "#16161a",
-          800: "#1c1c21",
-          700: "#26262d",
-          600: "#3a3a43",
+          950: "#faf9f7", // page background (landing jaisa off-white)
+          900: "#ffffff", // cards, sidebar, panels
+          850: "#f5f4f1", // inputs, hover surfaces
+          800: "#e8e6e1", // borders
+          700: "#d6d3cc", // stronger borders, scrollbar
+          600: "#b8b4aa",
         },
+        // Landing ke logo wala indigo
         signal: {
-          400: "#5b8cff",
-          500: "#3d6bf0",
-          600: "#2e54c9",
+          400: "#818cf8",
+          500: "#6366f1",
+          600: "#4f46e5",
         },
       },
       boxShadow: {
-        diffuse: "0 30px 60px -20px rgba(0,0,0,0.55)",
-        "diffuse-sm": "0 12px 30px -10px rgba(0,0,0,0.45)",
-        "inner-edge": "inset 0 1px 0 rgba(255,255,255,0.06)",
+        diffuse: "0 24px 48px -16px rgba(24,24,27,0.12)",
+        "diffuse-sm": "0 8px 20px -8px rgba(24,24,27,0.15)",
+        "inner-edge": "inset 0 1px 0 rgba(255,255,255,0.8)",
       },
       borderRadius: {
         "3xl": "1.75rem",

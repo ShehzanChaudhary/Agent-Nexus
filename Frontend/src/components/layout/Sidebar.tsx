@@ -56,13 +56,13 @@ export function Sidebar() {
   }
 
   return (
-    <aside className="flex h-full w-64 shrink-0 flex-col border-r border-base-800/80 bg-base-900/60 backdrop-blur-xl">
-      <div className="flex items-center gap-2.5 px-6 py-6">
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-signal-500 text-white shadow-diffuse-sm">
-          <Hexagon size={18} weight="fill" />
+    <aside className="flex h-full w-64 shrink-0 flex-col border-r border-zinc-200 bg-white">
+      <Link to="/" className="flex items-center gap-2.5 px-6 py-6">
+        <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-500 text-white">
+          <Hexagon size={17} weight="fill" />
         </div>
-        <span className="font-display text-[15px] font-semibold tracking-tight text-zinc-50">AgentHub</span>
-      </div>
+        <span className="font-display text-[17px] font-semibold tracking-tight text-zinc-900">AgentHub</span>
+      </Link>
 
       <nav className="flex flex-col gap-1 px-3">
         {NAV.map(({ to, label, icon: Icon, end, match }) => (
@@ -75,17 +75,17 @@ export function Sidebar() {
                     <motion.div
                       layoutId="nav-active"
                       transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                      className="absolute inset-0 rounded-xl bg-base-800 shadow-inner-edge"
+                      className="absolute inset-0 rounded-xl bg-zinc-100"
                     />
                   )}
                   <Icon
                     size={18}
                     weight={isActive ? "fill" : "regular"}
                     className={`relative z-10 shrink-0 transition-transform duration-200 group-hover:scale-110 ${
-                      isActive ? "text-signal-400" : "text-zinc-500"
+                      isActive ? "text-indigo-500" : "text-zinc-600"
                     }`}
                   />
-                  <span className={`relative z-10 font-medium ${isActive ? "text-zinc-50" : "text-zinc-400"}`}>
+                  <span className={`relative z-10 font-medium ${isActive ? "text-zinc-950" : "text-zinc-600"}`}>
                     {label}
                   </span>
                 </div>
@@ -102,7 +102,7 @@ export function Sidebar() {
             to="/app/chat"
             aria-label="New chat"
             title="New chat"
-            className="rounded-md p-1 text-zinc-500 transition-colors hover:bg-base-800 hover:text-zinc-100"
+            className="rounded-md p-1 text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900"
           >
             <Plus size={15} weight="bold" />
           </Link>
@@ -110,9 +110,9 @@ export function Sidebar() {
 
         <div className="flex-1 overflow-y-auto px-3 pb-2">
           {error && (
-            <div className="mb-2 rounded-lg border border-rose-500/20 bg-rose-500/[0.06] px-3 py-2 text-xs text-rose-400">
+            <div className="mb-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-600">
               {error}
-              <button onClick={() => void load()} className="ml-2 underline hover:text-rose-300">
+              <button onClick={() => void load()} className="ml-2 underline hover:text-rose-500">
                 Retry
               </button>
             </div>
@@ -133,8 +133,8 @@ export function Sidebar() {
                     cn(
                       "block truncate rounded-lg py-2 pl-3 pr-9 text-[13px] transition-colors",
                       isActive
-                        ? "bg-base-800 text-zinc-50"
-                        : "text-zinc-400 hover:bg-base-800/60 hover:text-zinc-200"
+                        ? "bg-zinc-100 text-zinc-950"
+                        : "text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900"
                     )
                   }
                 >
@@ -143,7 +143,7 @@ export function Sidebar() {
                 <button
                   onClick={() => void handleDelete(c.id)}
                   aria-label="Delete chat"
-                  className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-zinc-500 opacity-0 transition-opacity hover:text-rose-400 focus:opacity-100 group-hover:opacity-100"
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-zinc-600 opacity-0 transition-opacity hover:text-rose-500 focus:opacity-100 group-hover:opacity-100"
                 >
                   <Trash size={14} />
                 </button>
@@ -153,21 +153,21 @@ export function Sidebar() {
         </div>
       </div>
 
-      <div className="border-t border-base-800/80 p-3">
-        <div className="flex items-center gap-3 rounded-xl px-2.5 py-2.5 transition-colors hover:bg-base-800/60">
+      <div className="border-t border-zinc-200 p-3">
+        <div className="flex items-center gap-3 rounded-xl px-2.5 py-2.5 transition-colors hover:bg-zinc-50">
           <NavLink to="/app/account" className="flex min-w-0 flex-1 items-center gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-signal-500 to-signal-600 text-xs font-semibold text-white">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-500 text-xs font-semibold text-white">
               {user ? initials(user.name) : "?"}
             </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium text-zinc-100">{user?.name ?? "Guest"}</p>
-              <p className="truncate text-xs text-zinc-500">{user?.email ?? "Not signed in"}</p>
+              <p className="truncate text-sm font-medium text-zinc-900">{user?.name ?? "Guest"}</p>
+              <p className="truncate text-xs text-zinc-9500">{user?.email ?? "Not signed in"}</p>
             </div>
           </NavLink>
           <button
             onClick={logout}
             aria-label="Sign out"
-            className="rounded-lg p-2 text-zinc-500 transition-colors hover:bg-base-800 hover:text-rose-400"
+            className="rounded-lg p-2 text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-rose-500"
           >
             <SignOut size={17} />
           </button>

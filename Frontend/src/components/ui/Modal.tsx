@@ -22,7 +22,7 @@ export function Modal({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="absolute inset-0 bg-base-950/70 backdrop-blur-sm"
+            className="absolute inset-0 bg-zinc-950/30 backdrop-blur-sm"
           />
           <motion.div
             initial={{ opacity: 0, scale: 0.94, y: 12 }}
@@ -32,10 +32,10 @@ export function Modal({
             className="glass-panel relative max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-3xl p-7"
           >
             <div className="mb-6 flex items-center justify-between">
-              <h2 className="font-display text-lg font-semibold text-zinc-50">{title}</h2>
+              <h2 className="font-display text-lg font-semibold text-zinc-950">{title}</h2>
               <button
                 onClick={onClose}
-                className="rounded-lg p-1.5 text-zinc-500 transition-colors hover:bg-base-800 hover:text-zinc-200"
+                className="rounded-lg p-1.5 text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900"
                 aria-label="Close"
               >
                 <X size={18} weight="bold" />
@@ -60,12 +60,12 @@ export function Field({
 }) {
   return (
     <div className="flex flex-col gap-2">
-      <label className="text-sm font-medium text-zinc-300">{label}</label>
+      <label className="text-sm font-medium text-zinc-800">{label}</label>
       {children}
-      {helper && <p className="text-xs text-zinc-500">{helper}</p>}
+      {helper && <p className="text-xs text-zinc-9500">{helper}</p>}
     </div>
   );
 }
 
 export const inputClasses =
-  "h-11 w-full rounded-xl border border-base-700 bg-base-850 px-3.5 text-sm text-zinc-100 placeholder:text-zinc-600 outline-none transition-colors focus:border-signal-500/60 focus:ring-2 focus:ring-signal-500/15";
+  "h-11 w-full rounded-xl border border-zinc-300 bg-white px-3.5 text-sm text-zinc-900 placeholder:text-zinc-600 outline-none transition-colors focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15";

@@ -14,16 +14,16 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         ref={ref}
         disabled={disabled || loading}
         className={cn(
-          "relative inline-flex items-center justify-center gap-2 rounded-xl font-medium",
-          "transition-all duration-150 active:scale-[0.98] active:translate-y-[1px]",
+          "relative inline-flex items-center justify-center gap-2 rounded-full font-medium",
+          "transition-all duration-150 active:scale-[0.97]",
           "disabled:opacity-50 disabled:pointer-events-none",
-          size === "md" ? "h-11 px-5 text-sm" : "h-9 px-3.5 text-[13px]",
-          variant === "primary" &&
-            "bg-signal-500 text-white hover:bg-signal-400 shadow-[0_1px_0_rgba(255,255,255,0.15)_inset]",
+          size === "md" ? "h-11 px-6 text-[15px]" : "h-9 px-4 text-[13px]",
+          variant === "primary" && "bg-zinc-950 text-white hover:bg-zinc-800",
           variant === "secondary" &&
-            "bg-base-800 text-zinc-100 border border-base-700 hover:bg-base-700",
-          variant === "ghost" && "text-zinc-400 hover:text-zinc-100 hover:bg-base-800",
-          variant === "danger" && "bg-rose-500/10 text-rose-400 border border-rose-500/20 hover:bg-rose-500/15",
+            "border border-zinc-300 bg-white text-zinc-800 hover:bg-zinc-50",
+          variant === "ghost" && "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950",
+          variant === "danger" &&
+            "border border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100",
           className
         )}
         {...props}

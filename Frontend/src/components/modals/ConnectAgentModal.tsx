@@ -125,11 +125,11 @@ export function ConnectAgentModal({
 
         <div className="flex flex-col gap-2.5">
           <div className="flex items-center justify-between">
-            <label className="text-sm font-medium text-zinc-300">Headers (optional)</label>
+            <label className="text-sm font-medium text-zinc-700">Headers (optional)</label>
             <button
               type="button"
               onClick={() => setRows((prev) => [...prev, newRow()])}
-              className="flex items-center gap-1 text-xs font-medium text-signal-400 hover:text-signal-300"
+              className="flex items-center gap-1 text-xs font-medium text-indigo-600 hover:text-indigo-500"
             >
               <Plus size={13} weight="bold" /> Add header
             </button>
@@ -155,23 +155,23 @@ export function ConnectAgentModal({
                 type="button"
                 onClick={() => setRows((prev) => prev.filter((x) => x.id !== r.id))}
                 aria-label="Remove header"
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-zinc-600 transition-colors hover:bg-rose-500/10 hover:text-rose-400"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-zinc-600 transition-colors hover:bg-rose-50 hover:text-rose-600"
               >
                 <TrashSimple size={15} />
               </button>
             </div>
           ))}
-          {missingName && <p className="text-xs text-rose-400">A header with a value needs a name.</p>}
-          {duplicate && <p className="text-xs text-rose-400">Each header name can appear only once.</p>}
+          {missingName && <p className="text-xs text-rose-600">A header with a value needs a name.</p>}
+          {duplicate && <p className="text-xs text-rose-600">Each header name can appear only once.</p>}
         </div>
 
-        <div className="flex items-start gap-2.5 rounded-xl border border-base-700 bg-base-850/60 px-3.5 py-3 text-xs text-zinc-500">
+        <div className="flex items-start gap-2.5 rounded-xl border border-base-700 bg-base-850/60 px-3.5 py-3 text-xs text-zinc-9500">
           <LockKey size={15} className="mt-0.5 shrink-0 text-zinc-600" />
           Header values are encrypted on the server and can't be read back after saving. They are used only when AgentHub calls the endpoint above.
         </div>
 
         {error && (
-          <div className="flex items-start gap-2 rounded-xl border border-rose-500/20 bg-rose-500/[0.06] px-3.5 py-2.5 text-sm text-rose-400">
+          <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-600">
             <WarningCircle size={16} className="mt-0.5 shrink-0" />
             <span className="min-w-0 break-words">{error}</span>
           </div>

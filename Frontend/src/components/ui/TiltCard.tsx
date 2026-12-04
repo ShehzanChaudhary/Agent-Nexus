@@ -22,8 +22,8 @@ export function TiltCard({ children, className, glare = true }: TiltCardProps) {
   const sx = useSpring(x, springConfig);
   const sy = useSpring(y, springConfig);
 
-  const rotateX = useTransform(sy, [0, 1], [7, -7]);
-  const rotateY = useTransform(sx, [0, 1], [-7, 7]);
+  const rotateX = useTransform(sy, [0, 1], [5, -5]);
+  const rotateY = useTransform(sx, [0, 1], [-5, 5]);
   const glareX = useTransform(sx, [0, 1], ["0%", "100%"]);
   const glareY = useTransform(sy, [0, 1], ["0%", "100%"]);
 
@@ -47,8 +47,9 @@ export function TiltCard({ children, className, glare = true }: TiltCardProps) {
         onMouseLeave={handleLeave}
         style={{ rotateX, rotateY }}
         className={cn(
-          "group preserve-3d relative rounded-3xl border border-white/[0.06] bg-base-900",
-          "shadow-diffuse-sm transition-shadow duration-300 hover:shadow-diffuse",
+          "group preserve-3d relative rounded-3xl border border-zinc-200 bg-white",
+          "shadow-[0_1px_2px_rgba(24,24,27,0.04),0_12px_30px_-12px_rgba(24,24,27,0.10)]",
+          "transition-shadow duration-300 hover:shadow-[0_1px_2px_rgba(24,24,27,0.04),0_24px_48px_-16px_rgba(24,24,27,0.16)]",
           className
         )}
       >
@@ -60,7 +61,7 @@ export function TiltCard({ children, className, glare = true }: TiltCardProps) {
               background: useTransform(
                 [glareX, glareY],
                 ([gx, gy]) =>
-                  `radial-gradient(500px circle at ${gx} ${gy}, rgba(93,140,255,0.10), transparent 60%)`
+                  `radial-gradient(500px circle at ${gx} ${gy}, rgba(99,102,241,0.07), transparent 60%)`
               ),
             }}
           />
